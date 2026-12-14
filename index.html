@@ -1889,10 +1889,9 @@ if (typeof module !== 'undefined') module.exports = E;
     if (G.stage !== 'play') return toast('Önce desteden ya da soldan taş al.');
     const finishing = G.hands[seat].length === 1;
     if (!finishing) {
+      // işlek taş uyarısız atılır (cezası yine yazılır)
       if (E.isJoker(id, G.okey)) {
         if (!(await confirmBox('Bu taş okey! Atarsan 101 ceza yazılır. Yine de atılsın mı?', 'At'))) return;
-      } else if (G.settings.islekCeza !== false && E.isIslek(G, id)) {
-        if (!(await confirmBox('Bu taş işlek (yerdeki bir pere eklenebiliyor). Atarsan 101 ceza yazılır. Yine de atılsın mı?', 'At'))) return;
       }
     }
     const r = await act(E.discard, id);
