@@ -1205,7 +1205,12 @@ if (typeof module !== 'undefined') module.exports = E;
     S.uid = store.get('okey101:uid');
     if (!S.uid) { S.uid = 'l-' + rid(); store.set('okey101:uid', S.uid); }
     sizeVars();
-    window.addEventListener('resize', () => { sizeVars(); render(); });
+    let lastW = window.innerWidth;
+    window.addEventListener('resize', () => {
+      sizeVars();
+      // Klavye açılınca yükseklik değişir: o zaman sayfayı yeniden kurma, yoksa yazı alanı kapanır.
+      if (window.innerWidth !== lastW) { lastW = window.innerWidth; if (S.screen === 'game') render(); }
+    });
     render();
     if (STANDALONE) {
       S.canWrite = true;
@@ -1282,9 +1287,7 @@ if (typeof module !== 'undefined') module.exports = E;
             const old = S.tables.filter((t) => t.code && Date.now() - (t.updated || t.created || 0) > 7 * 864e5);
             (async () => { for (const t of old) { try { for (let i = 0; i < 4; i++) await S.db.doc('masalar/' + t.code + '/koltuklar/' + i).delete(); await S.db.doc('masalar/' + t.code).delete(); } catch (e) {} } })();
           }
-          const tl = document.getElementById('tlist');
-          if (S.screen === 'home' && tl) { tl.replaceChildren(); fillTableList(tl); }
-          else if (S.screen === 'home') render();
+          if (S.screen === 'home') render();
         },
         () => { S.tablesLoaded = true; if (S.screen === 'home') render(); });
     } catch (e) {}
@@ -1715,12 +1718,14 @@ if (typeof module !== 'undefined') module.exports = E;
     if (S.dragging) { S.pendingRender = true; return; }
     S.pendingRender = false;
     const app = document.getElementById('app');
+    if (S.screen === 'home' && S.shown === 'home' && document.getElementById('homepage')) { patchHome(); renderOverlay(); renderConn(); return; }
+    S.shown = S.screen;
     const scrollKeep = app.querySelector('.tablearea') ? app.querySelector('.tablearea').scrollTop : 0;
     const pageKeep = app.querySelector('.page') ? app.querySelector('.page').scrollTop : 0;
     const ae = document.activeElement;
     const keep = ae && ae.dataset && ae.dataset.keep ? { k: ae.dataset.keep, a: ae.selectionStart, b: ae.selectionEnd } : null;
     app.replaceChildren();
-    if (S.screen === 'home') app.append(...renderHome());
+    if (S.screen === 'home') { app.append(...renderHome()); patchHome(); }
     else if (S.screen === 'loading') app.append(header(true), h('div', { class: 'page' }, h('p', { class: 'empty', text: 'Masa yükleniyor…' })));
     else if (S.screen === 'lobby') app.append(...renderLobby());
     else if (S.screen === 'game') app.append(renderGame());
@@ -1743,31 +1748,41 @@ if (typeof module !== 'undefined') module.exports = E;
         '101 Okey'));
   }
   function seg(opts, val, onPick) {
-    return h('div', { class: 'seg' }, opts.map(([v, l]) => h('button', { class: v === val ? 'on' : '', text: l, onclick: () => onPick(v) })));
+    const wrap = h('div', { class: 'seg' });
+    for (const [v, l] of opts) {
+      const b = h('button', { class: v === val ? 'on' : '', text: l, onclick: () => { [...wrap.children].forEach((x) => x.classList.remove('on')); b.classList.add('on'); onPick(v); } });
+      wrap.append(b);
+    }
+    return wrap;
+  }
+  function patchHome() {
+    const cl = document.getElementById('connline');
+    if (cl) cl.replaceChildren(h('span', { class: 'status-dot' + (S.conn === 'online' ? ' on' : '') }),
+      S.conn === 'wait' ? 'Bağlanıyor…' : S.conn === 'online' ? 'Online masalar hazır' : S.conn === 'reconnecting' ? 'Bağlantı koptu, yeniden bağlanıyor…' : 'Online bağlantı yok — sadece bu telefonda deneme oyunu oynanabilir.');
+    const rw = document.getElementById('rowarn');
+    if (rw) rw.classList.toggle('hidden', !(S.conn === 'online' && S.canWrite === false));
+    const ts = document.getElementById('tablesec');
+    if (ts) ts.classList.toggle('hidden', S.conn !== 'online');
+    const tl = document.getElementById('tlist');
+    if (tl) { tl.replaceChildren(); fillTableList(tl); }
+    const cb = document.getElementById('createbtn');
+    if (cb) cb.disabled = S.conn !== 'online';
   }
   function renderHome() {
     const cfg = S.newCfg;
     const nameIn = h('input', { type: 'text', value: S.name, placeholder: 'Adın', maxlength: '16', dataset: { keep: 'name' }, oninput: (e) => { S.name = e.target.value.trim(); store.set('okey101:name', S.name); } });
-    const connLine = h('div', { class: 'note', style: 'margin-top:4px' },
-      h('span', { class: 'status-dot' + (S.conn === 'online' ? ' on' : '') }),
-      S.conn === 'wait' ? 'Bağlanıyor…' : S.conn === 'online' ? 'Online masalar hazır' : S.conn === 'reconnecting' ? 'Bağlantı koptu, yeniden bağlanıyor…' : 'Online bağlantı yok — sadece bu telefonda deneme oyunu oynanabilir.');
+    const connLine = h('div', { class: 'note', id: 'connline', style: 'margin-top:4px' });
     const out = [header(false)];
-    const page = h('div', { class: 'page' });
+    const page = h('div', { class: 'page', id: 'homepage' });
     page.append(
       h('h2', { text: 'Sen' }),
       h('div', { class: 'card' }, h('div', { class: 'field', style: 'margin:0' }, h('label', { text: 'Masada görünecek adın' }), nameIn), connLine));
-    if (S.conn === 'online' && S.canWrite === false)
-      page.append(h('div', { class: 'warn', text: 'Bu sayfayı sadece görüntüleyebiliyorsun. Masaya oturmak için sayfayı paylaşan arkadaşının seni e-postanla "Düzenleyici" olarak eklemesi gerekiyor.' }));
-    if (S.conn === 'online') {
-      page.append(h('h2', { text: 'Masalar' }));
-      const list = h('div', { class: 'tlist', id: 'tlist' });
-      fillTableList(list);
-      page.append(list);
-    }
+    page.append(h('div', { class: 'warn', id: 'rowarn', text: 'Bu sayfayı sadece görüntüleyebiliyorsun. Masaya oturmak için sayfayı paylaşan arkadaşının seni e-postanla "Düzenleyici" olarak eklemesi gerekiyor.' }));
+    page.append(h('div', { id: 'tablesec' }, h('h2', { text: 'Masalar' }), h('div', { class: 'tlist', id: 'tlist' })));
     page.append(h('h2', { text: 'Yeni masa' }));
     const card = h('div', { class: 'card' },
       h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Oyun türü' }),
-        seg([['tekli', 'Tekli'], ['esli', 'Eşli (2’ye 2)']], cfg.mode, (v) => { cfg.mode = v; render(); })),
+        seg([['tekli', 'Tekli'], ['esli', 'Eşli (2’ye 2)']], cfg.mode, (v) => { cfg.mode = v; })),
       h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Kaç el oynanacak' }),
         h('select', { onchange: (e) => { cfg.handCount = +e.target.value; } },
           [5, 7, 9, 11, 0].map((n) => h('option', { value: String(n), selected: cfg.handCount === n, text: n ? n + ' el' : 'Sınırsız' })))),
@@ -1775,7 +1790,7 @@ if (typeof module !== 'undefined') module.exports = E;
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.yanaCeza, onchange: (e) => { cfg.yanaCeza = e.target.checked; } }), 'Yana el açtırma cezası (taş değeri × seri 10, çift 20)'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.islekCeza, onchange: (e) => { cfg.islekCeza = e.target.checked; } }), 'İşlek taş atma cezası (101)'),
       h('div', { class: 'note', style: 'margin:6px 0 12px', text: 'Açılış: en az 101 ya da en az 5 çift. Okey atma 101 ceza. Açmayan 202, çiftten açanın kalanı ×2, okeyle ya da çiftten bitince cezalar ×2.' }),
-      h('button', { class: 'btn wide', text: 'Masayı aç', disabled: S.conn !== 'online', onclick: createTable }),
+      h('button', { class: 'btn wide', id: 'createbtn', text: 'Masayı aç', onclick: createTable }),
       h('button', { class: 'btn ghost wide', style: 'margin-top:8px', text: 'Tek başına dene (4 koltuk sende)', onclick: startLocal }));
     page.append(card);
     if (STANDALONE) {
