@@ -1887,13 +1887,7 @@ if (typeof module !== 'undefined') module.exports = E;
     const G = S.table;
     const seat = viewSeat();
     if (G.stage !== 'play') return toast('Önce desteden ya da soldan taş al.');
-    const finishing = G.hands[seat].length === 1;
-    if (!finishing) {
-      // işlek taş uyarısız atılır (cezası yine yazılır)
-      if (E.isJoker(id, G.okey)) {
-        if (!(await confirmBox('Bu taş okey! Atarsan 101 ceza yazılır. Yine de atılsın mı?', 'At'))) return;
-      }
-    }
+    // okey ve işlek taşlar uyarısız atılır (cezaları yine yazılır)
     const r = await act(E.discard, id);
     if (r) { S.sel.delete(id); S.fresh.clear(); }
   }
