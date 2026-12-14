@@ -13,9 +13,17 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800;900&display=swap">
 <style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/inter-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Inter';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/inter-latin-ext-900-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/inter-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Archivo Black';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/archivo-black-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Archivo Black';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/archivo-black-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root {
   --felt: #17553a;
   --felt2: #0f3f2a;
@@ -239,57 +247,101 @@ table.sc td.pos { color: #ffb4a6; }
 </head>
 <body>
 <div id="app"></div>
-<script>window.OKEY_FB = {"url": "https://okey101-f19b8-default-rtdb.europe-west1.firebasedatabase.app", "ns": "okey101"};</script>
+<script>window.OKEY_FB = {"url": "https://okey101-f19b8-default-rtdb.europe-west1.firebasedatabase.app", "ns": "okey101", "apiKey": "AIzaSyCzABZkDzGG6Vjhyg3CMMuApM9eUGdMgv4", "projectId": "okey101-f19b8"};</script>
 <script src="firebase-app-compat.js"></script>
+<script src="firebase-auth-compat.js"></script>
 <script src="firebase-database-compat.js"></script>
 <script>
 // ===================== FIREBASE DEPOSU (Claude dışı sürüm) =====================
 // Oyunun kullandığı db arayüzünü Firebase Realtime Database ile sağlar.
-// Her belge NS/docs/<yol, '/' yerine '~'> altında { j: JSON metni } olarak durur;
-// böylece diziler ve boş listeler bozulmadan saklanır.
+// Her belge NS/docs/<yol, '/' yerine '~'> altında { j: JSON metni, ...erişim bilgisi } olarak durur:
+//   o = sahibi (masayı açan / koltuktaki kişi), m = masadaki oyuncular, f = boşaltılmış koltuklar,
+//   t = koltuğun ait olduğu masa, u = son güncelleme zamanı. Güvenlik kuralları bunlara bakar.
 function FireDB(opts) {
-  const app = firebase.initializeApp({ databaseURL: opts.url }, 'okey101');
+  const cfg = { databaseURL: opts.url };
+  if (opts.apiKey) Object.assign(cfg, { apiKey: opts.apiKey, projectId: opts.projectId, authDomain: opts.projectId + '.firebaseapp.com' });
+  const app = firebase.initializeApp(cfg, 'okey101');
   const db = firebase.database(app);
   const NS = opts.ns || 'okey101';
   const statusSubs = new Set();
-  const state = { connected: false, synced: false };
+  const state = { connected: false, synced: false, authed: !opts.apiKey };
+  let myUid = null;
+  const emitStatus = () => {
+    state.synced = state.connected && state.authed;
+    statusSubs.forEach((f) => f({ ...state }));
+  };
+  // Görünmez (anonim) giriş: hesap açmadan her telefona kalıcı bir kimlik verir.
+  const authed = (async () => {
+    if (!opts.apiKey) return null;
+    const auth = firebase.auth(app);
+    try {
+      if (/[?&]yeni-oyuncu/.test(location.search)) await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+    } catch (e) {}
+    for (let i = 0; ; i++) {
+      try {
+        const cur = auth.currentUser || (await new Promise((res) => { const u = auth.onAuthStateChanged((x) => { u(); res(x); }); }));
+        const user = cur || (await auth.signInAnonymously()).user;
+        myUid = user.uid;
+        state.authed = true;
+        emitStatus();
+        return myUid;
+      } catch (e) {
+        await new Promise((r) => setTimeout(r, Math.min(15000, 1500 * (i + 1))));
+      }
+    }
+  })();
   const flat = (p) => p.split('/').join('~');
   const unflat = (k) => k.split('~').join('/');
   const ref = (p) => db.ref(NS + '/docs/' + flat(p));
-  const enc = (d) => ({ j: JSON.stringify(d) });
+  function meta(path, d) {
+    const seg = path.split('/');
+    const u = d.updated || d.at || d.created || Date.now();
+    if (seg.length === 2 && seg[0] === 'masalar') {
+      const m = {}, f = {};
+      if (d.host) m[d.host] = true;
+      (d.players || []).forEach((p, i) => { if (p && p.uid) m[p.uid] = true; if (p && p.free) f[i] = true; });
+      return { o: d.host || null, m, f: Object.keys(f).length ? f : null, u };
+    }
+    if (seg.length === 4 && seg[2] === 'koltuklar') return { o: d.uid || null, t: 'masalar~' + seg[1], u };
+    return { o: myUid, u };
+  }
+  const enc = (path, d) => ({ j: JSON.stringify(d), ...meta(path, d) });
   const dec = (v) => { if (!v || typeof v.j !== 'string') return undefined; try { return JSON.parse(v.j); } catch (e) { return undefined; } };
   const errOf = (e) => ({ code: /permission/i.test(String((e && (e.code || e.message)) || '')) ? 'permission_denied' : 'unavailable', message: String(e && e.message) });
   function wrap(path, d) {
     return { id: path.split('/').pop(), exists: d !== undefined, data: () => (d === undefined ? undefined : JSON.parse(JSON.stringify(d))), metadata: { fromCache: false, hasPendingWrites: false } };
   }
-  db.ref('.info/connected').on('value', (s) => {
-    state.connected = !!s.val();
-    if (state.connected) state.synced = true;
-    statusSubs.forEach((f) => f({ ...state }));
-  });
+  db.ref('.info/connected').on('value', (s) => { state.connected = !!s.val(); emitStatus(); });
+  // Dinleyiciler giriş tamamlanınca başlar; o ana kadar kapatılırsa hiç başlamaz.
+  function listen(makeRef, cb, onErr) {
+    let off = null, dead = false;
+    authed.then(() => {
+      if (dead) return;
+      const r = makeRef();
+      r.on('value', cb, (e) => onErr && onErr(errOf(e)));
+      off = () => r.off('value', cb);
+    });
+    return () => { dead = true; if (off) off(); };
+  }
   function doc(path) {
     return {
       path, id: path.split('/').pop(),
-      get: () => ref(path).get().then((s) => wrap(path, dec(s.val())), (e) => { throw errOf(e); }),
-      set: (data) => ref(path).set(enc(data)).catch((e) => { throw errOf(e); }),
+      get: () => authed.then(() => ref(path).get()).then((s) => wrap(path, dec(s.val())), (e) => { throw errOf(e); }),
+      set: (data) => authed.then(() => ref(path).set(enc(path, data))).catch((e) => { throw errOf(e); }),
       update: async (data) => {
+        await authed;
         const s = await ref(path).get();
-        const cur = dec(s.val()) || {};
-        return ref(path).set(enc({ ...cur, ...data })).catch((e) => { throw errOf(e); });
+        const d = { ...(dec(s.val()) || {}), ...data };
+        return ref(path).set(enc(path, d)).catch((e) => { throw errOf(e); });
       },
-      delete: () => ref(path).remove().catch((e) => { throw errOf(e); }),
+      delete: () => authed.then(() => ref(path).remove()).catch((e) => { throw errOf(e); }),
       acquire: ({ holder, ttlMs }) =>
-        db.ref(NS + '/lease/' + flat(path)).transaction((cur) => {
+        authed.then(() => db.ref(NS + '/lease/' + flat(path)).transaction((cur) => {
           const now = Date.now();
           if (cur && cur.h !== holder && cur.e > now) return undefined;
           return { h: holder, e: now + Math.max(1000, Math.min(ttlMs || 30000, 600000)) };
-        }).then((r) => ({ acquired: !!r.committed }), () => ({ acquired: true })),
-      onSnapshot: (next, onErr) => {
-        const r = ref(path);
-        const cb = (s) => next(wrap(path, dec(s.val())));
-        r.on('value', cb, (e) => onErr && onErr(errOf(e)));
-        return () => r.off('value', cb);
-      },
+        })).then((r) => ({ acquired: !!r.committed }), () => ({ acquired: true })),
+      onSnapshot: (next, onErr) => listen(() => ref(path), (s) => next(wrap(path, dec(s.val()))), onErr),
       collection: (sub) => collection(path + '/' + sub),
     };
   }
@@ -318,18 +370,15 @@ function FireDB(opts) {
       orderBy: (f, dir) => mk({ ...q, ord: [f, dir || 'asc'] }),
       limit: (n) => mk({ ...q, lim: n }),
       where: () => mk(q),
-      get: () => query().get().then((s) => snapOf(s, q), (e) => { throw errOf(e); }),
-      onSnapshot: (next, onErr) => {
-        const r = query();
-        const cb = (s) => next(snapOf(s, q));
-        r.on('value', cb, (e) => onErr && onErr(errOf(e)));
-        return () => r.off('value', cb);
-      },
+      get: () => authed.then(() => query().get()).then((s) => snapOf(s, q), (e) => { throw errOf(e); }),
+      onSnapshot: (next, onErr) => listen(query, (s) => next(snapOf(s, q)), onErr),
     });
     return mk({});
   }
   return {
     doc, collection,
+    uid: () => authed,
+    currentUid: () => myUid,
     onStatus: (f) => { statusSubs.add(f); f({ ...state }); return () => statusSubs.delete(f); },
   };
 }
@@ -1155,7 +1204,7 @@ if (typeof module !== 'undefined') module.exports = E;
   function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
   function errText(e) {
     const c = e && e.code;
-    if (c === 'permission_denied') return 'Veritabanı yazmaya izin vermiyor. Firebase’de Realtime Database → Kurallar (Rules) ayarını kontrol et.';
+    if (c === 'permission_denied') return 'Bu işleme izin yok: bu masada oyuncu değilsin ya da masa kapatılmış.';
     if (c === 'invalid_argument') return 'Kaydedilemedi. Bu sayfada yazma iznin yok gibi görünüyor: sayfa sahibinin seni e-postayla "Düzenleyici" olarak eklemesi gerekiyor.';
     if (c === 'quota_exceeded') return 'Kayıt alanı doldu. Eski masaları kapatıp tekrar dene.';
     if (c === 'resource_exhausted') return 'Çok hızlı işlem yapıldı, biraz bekleyip tekrar dene.';
@@ -1217,6 +1266,7 @@ if (typeof module !== 'undefined') module.exports = E;
       try {
         S.db = window.OKEY_FB ? FireDB(window.OKEY_FB) : MqttDB(window.OKEY_MQTT);
         S.db.onStatus((st) => {
+          if (S.db.currentUid && S.db.currentUid()) S.uid = S.db.currentUid();
           const prev = S.conn;
           S.conn = st.synced ? (st.connected ? 'online' : 'reconnecting') : 'wait';
           if (prev !== S.conn) {
@@ -1869,7 +1919,9 @@ if (typeof module !== 'undefined') module.exports = E;
     const s = S.seats[i];
     if (s && s.uid === S.uid) return leaveSeat(i);
     if (s) {
-      if (await confirmBox('Bu koltukta "' + s.name + '" oturuyor. Bu sen misin? (Telefon ya da tarayıcı değiştirdiysen koltuğunu geri alabilirsin.)', 'Evet, benim', 'Hayır')) claimSeat(i, s.name, true);
+      if (S.table && S.table.host === S.uid) {
+        if (await confirmBox('"' + s.name + '" koltuktan kaldırılsın mı? (Telefon değiştirdiyse koltuğu boşaltırsın, tekrar oturur.)', 'Koltuğu boşalt', 'Vazgeç')) leaveSeat(i);
+      } else toast('Bu koltuk dolu. Telefon değiştirdiysen masayı açan kişi koltuğunu boşaltabilir.', 4000);
       return;
     }
     const already = S.seats.some((x) => x && x.uid === S.uid);
@@ -1971,9 +2023,9 @@ if (typeof module !== 'undefined') module.exports = E;
         myPile.length ? tileEl(myPile[myPile.length - 1], ok) : h('div', { class: 'ph' }), h('span', { class: 'cap', text: turnMine && G.stage === 'play' ? 'At' : 'Attığın' }))));
     if (seat < 0) {
       root.append(h('div', { class: 'spect' },
-        h('div', { text: 'İzliyorsun. Bu masada oyuncuysan (telefon ya da tarayıcı değiştirdiysen) adına dokunup koltuğunu geri al:' }),
+        h('div', { text: 'İzliyorsun. Bu masada oyuncuysan ve telefon değiştirdiysen, masadaki biri menüden "Koltuk aç" desin; sonra adına dokunup koltuğunu al:' }),
         h('div', { class: 'row', style: 'justify-content:center;flex-wrap:wrap;margin-top:8px' },
-          G.players.map((p, i) => h('button', { class: 'btn ghost sm', text: p.name, onclick: () => reclaim(i) })))));
+          G.players.map((p, i) => h('button', { class: 'btn sm' + (p.free ? '' : ' ghost'), text: p.name + (p.free ? ' (boş)' : ''), onclick: () => reclaim(i) })))));
       return root;
     }
     // sayaç + düğmeler
@@ -2019,11 +2071,19 @@ if (typeof module !== 'undefined') module.exports = E;
     return root;
   }
 
+  async function freeSeat(i) {
+    const G2 = E.clone(S.table);
+    G2.players[i] = { ...G2.players[i], free: true };
+    S.overlay = S.table.phase === 'playing' ? null : 'hide';
+    await commit(G2);
+    toast('"' + G2.players[i].name + '" koltuğu açıldı. Arkadaşın masaya girip adına dokunsun.', 4000);
+  }
   async function reclaim(i) {
     const G = S.table;
+    if (!G.players[i].free) return toast('Bu koltuğu almak için masadaki bir oyuncunun menüden "Koltuk aç" demesi gerekiyor.', 4500);
     if (!(await confirmBox('"' + G.players[i].name + '" sen misin? Bu koltuğun taşları bu telefonda açılacak.', 'Evet, benim', 'Hayır'))) return;
     const G2 = E.clone(G);
-    G2.players[i] = { ...G2.players[i], uid: S.uid };
+    G2.players[i] = { name: G2.players[i].name, uid: S.uid };
     S.viewSeat = i;
     S.overlay = null;
     await commit(G2);
@@ -2106,17 +2166,23 @@ if (typeof module !== 'undefined') module.exports = E;
     if (S.screen !== 'game' || !G) return;
     let sheet = null;
     const close = () => { S.overlay = null; renderOverlay(); };
-    if ((G.phase === 'handEnd' || G.phase === 'gameOver') && S.overlay !== 'hide' && !['menu', 'scores', 'rules'].includes(S.overlay)) sheet = G.phase === 'handEnd' ? handEndSheet() : gameOverSheet();
+    if ((G.phase === 'handEnd' || G.phase === 'gameOver') && S.overlay !== 'hide' && !['menu', 'scores', 'rules', 'free'].includes(S.overlay)) sheet = G.phase === 'handEnd' ? handEndSheet() : gameOverSheet();
     else if (S.overlay === 'menu') sheet = h('div', { class: 'sheet menu' },
       h('h3', { text: 'Menü' }),
       h('button', { class: 'btn ghost', text: 'Puan tablosu', onclick: () => { S.overlay = 'scores'; renderOverlay(); } }),
       h('button', { class: 'btn ghost', text: 'Bu masanın kuralları', onclick: () => { S.overlay = 'rules'; renderOverlay(); } }),
       (G.phase === 'handEnd' || G.phase === 'gameOver') ? h('button', { class: 'btn ghost', text: 'El sonucunu göster', onclick: () => { S.overlay = null; renderOverlay(); } }) : null,
+      mySeats().length ? h('button', { class: 'btn ghost', text: 'Koltuk aç (telefon değiştiren arkadaş için)', onclick: () => { S.overlay = 'free'; renderOverlay(); } }) : null,
       h('button', { class: 'btn ghost', text: 'Ana sayfaya dön', onclick: goHome }),
       (G.host === S.uid && !G.local) ? h('button', { class: 'btn red', text: 'Masayı kapat', onclick: closeTable }) : null,
       h('button', { class: 'btn', text: 'Kapat', onclick: () => { S.overlay = (G.phase === 'playing' ? null : 'hide'); renderOverlay(); } }));
     else if (S.overlay === 'scores') sheet = scoresSheet(() => { S.overlay = G.phase === 'playing' ? null : null; renderOverlay(); });
     else if (S.overlay === 'rules') sheet = rulesSheet(close);
+    else if (S.overlay === 'free') sheet = h('div', { class: 'sheet menu' },
+      h('h3', { text: 'Koltuk aç' }),
+      h('p', { class: 'note', style: 'margin-top:0', text: 'Telefon ya da tarayıcı değiştiren arkadaşını seç. Koltuğu açılınca o, masaya girip adına dokunarak koltuğunu geri alır. Taşları ve puanı aynen kalır.' }),
+      G.players.map((p, i) => (p.uid === S.uid ? null : h('button', { class: 'btn ghost', text: p.name + (p.free ? ' — açık' : ''), onclick: () => freeSeat(i) }))),
+      h('button', { class: 'btn', text: 'Kapat', onclick: () => { S.overlay = G.phase === 'playing' ? null : 'hide'; renderOverlay(); } }));
     if (!sheet) return;
     const ov = h('div', { class: 'overlay main' }, sheet);
     ov.addEventListener('click', (e) => { if (e.target === ov && G.phase === 'playing') close(); });
