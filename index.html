@@ -94,6 +94,7 @@ select option { color: #111; }
 .tlist .t { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px; background: rgba(255,255,255,.06); margin-bottom: 8px; }
 .tlist .t .nm { font-weight: 700; }
 .tlist .t .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.tlist .t .tclose { color: #ffb4a8; }
 .empty { color: var(--muted); font-size: 14px; padding: 6px 2px; }
 .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #888; margin-right: 6px; }
 .status-dot.on { background: #4cd07d; }
@@ -1638,6 +1639,18 @@ if (typeof module !== 'undefined') module.exports = E;
     } catch (e) { return toast(errText(e), 5000); }
     goHome();
   }
+  // Ana sayfadaki listeden masa kapatma
+  async function closeByCode(t) {
+    if (!(await confirmBox('“' + (t.hostName || 'Biri') + ' masası” kapatılsın mı? Masadaki herkes ana sayfaya döner, puanlar silinir.', 'Masayı kapat'))) return;
+    try {
+      for (let i = 0; i < 4; i++) await S.db.doc('masalar/' + t.code + '/koltuklar/' + i).delete();
+      await S.db.doc('masalar/' + t.code).delete();
+      toast('Masa kapatıldı.');
+    } catch (e) {
+      toast(t.host === S.uid ? errText(e) : 'Bu masayı sadece açan kişi kapatabilir.', 5000);
+    }
+  }
+  function canClose(t) { return !!S.db && (t.host === S.uid || S.closeAny); }
   function startLocal() {
     S.localDb = S.localDb || LocalDB();
     const code = 'DENEME';
@@ -2064,7 +2077,8 @@ if (typeof module !== 'undefined') module.exports = E;
         h('div', { class: 'grow' },
           h('div', { class: 'nm', text: (t.hostName || 'Biri') + ' masası' }),
           h('div', { class: 'sub', text: (st.mode === 'esli' ? 'Eşli' : 'Tekli') + (st.katlamali ? ' · Katlamalı' : '') + ' · ' + (st.handCount ? st.handCount + ' el' : 'Sınırsız') + ' · ' + phase })),
-        h('button', { class: 'btn sm', text: mine ? 'Devam' : t.phase === 'lobby' ? 'Katıl' : 'İzle', onclick: () => { if (!S.name && t.phase === 'lobby') return toast('Önce adını yaz.'); openTable(t.code); } })));
+        h('button', { class: 'btn sm', text: mine ? 'Devam' : t.phase === 'lobby' ? 'Katıl' : 'İzle', onclick: () => { if (!S.name && t.phase === 'lobby') return toast('Önce adını yaz.'); openTable(t.code); } }),
+        canClose(t) ? h('button', { class: 'btn sm ghost tclose', text: 'Kapat', onclick: () => closeByCode(t) }) : null));
     }
 
   }
