@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>101 Okey</title>
+<meta name="description" content="Arkadaşlarla online 101 Okey. Linke gir, adını yaz, masaya otur.">
+<meta name="theme-color" content="#0f3f2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="101 Okey">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;800;900&display=swap">
+<style>
+:root {
+  --felt: #17553a;
+  --felt2: #0f3f2a;
+  --ink: #f4f1e8;
+  --muted: #a9c7b6;
+  --gold: #f2c14e;
+  --wood: #8a5a2b;
+  --wood2: #6d4420;
+  --tile: #fffdf3;
+  --tw: 24px;
+  --th: 33px;
+  --mw: 19px;
+  --mh: 26px;
+  --c0: #d0312d;
+  --c1: #e08a00;
+  --c2: #1d5fc4;
+  --c3: #1d1d1d;
+  --r: 12px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(ellipse at 50% 30%, #1d6a47 0%, var(--felt) 45%, var(--felt2) 100%);
+  color: var(--ink);
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+button { font: inherit; }
+#app { height: 100dvh; display: flex; flex-direction: column; }
+.hidden { display: none !important; }
+
+/* ---------- sayfa (ana / lobi) ---------- */
+.page { flex: 1; overflow-y: auto; padding: 0 14px 28px; max-width: 560px; width: 100%; margin: 0 auto; }
+claude-header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; --claude-color: var(--ink); --claude-background: rgba(0,0,0,.18); }
+.brand { font-weight: 800; font-size: 20px; letter-spacing: .5px; display: flex; align-items: center; gap: 8px; flex: 1; }
+.brand .logo { display: inline-flex; gap: 2px; }
+.brand .logo .tile { --tw: 16px; --th: 22px; }
+.brand .logo .tile .num { font-size: 12px; }
+h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 22px 2px 8px; font-weight: 700; }
+.card { background: rgba(0,0,0,.22); border: 1px solid rgba(255,255,255,.08); border-radius: var(--r); padding: 14px; margin-bottom: 10px; }
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.field label, .lbl { font-size: 13px; color: var(--muted); font-weight: 600; }
+input[type=text], select {
+  font: inherit; font-size: 16px; padding: 11px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.08); color: var(--ink); width: 100%;
+}
+select option { color: #111; }
+.seg { display: flex; background: rgba(0,0,0,.25); border-radius: 10px; padding: 3px; gap: 3px; }
+.seg button { flex: 1; border: 0; background: transparent; color: var(--muted); padding: 9px 6px; border-radius: 8px; font-weight: 700; }
+.seg button.on { background: var(--gold); color: #2a1d00; }
+.switch { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 14px; }
+.switch input { width: 20px; height: 20px; accent-color: var(--gold); flex: none; }
+.btn {
+  border: 0; border-radius: 10px; padding: 12px 16px; font-weight: 800; font-size: 15px;
+  background: var(--gold); color: #2a1d00; cursor: pointer; touch-action: manipulation;
+}
+.btn.wide { width: 100%; }
+.btn.ghost { background: rgba(255,255,255,.1); color: var(--ink); }
+.btn.red { background: #c0392b; color: #fff; }
+.btn:disabled { opacity: .45; }
+.btn.sm { padding: 8px 12px; font-size: 13px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > .grow { flex: 1; min-width: 0; }
+.note { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.warn { background: rgba(242,193,78,.14); border: 1px solid rgba(242,193,78,.4); color: #ffe7ad; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; margin: 10px 0; }
+.tlist .t { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 10px; background: rgba(255,255,255,.06); margin-bottom: 8px; }
+.tlist .t .nm { font-weight: 700; }
+.tlist .t .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.empty { color: var(--muted); font-size: 14px; padding: 6px 2px; }
+.status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #888; margin-right: 6px; }
+.status-dot.on { background: #4cd07d; }
+
+/* lobi */
+.seats { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto auto; gap: 8px; align-items: center; margin: 8px 0 14px; }
+.seat { border-radius: 12px; padding: 12px 8px; text-align: center; background: rgba(255,255,255,.07); border: 2px dashed rgba(255,255,255,.2); min-height: 74px; display: flex; flex-direction: column; justify-content: center; gap: 4px; cursor: pointer; }
+.seat.full { border-style: solid; background: rgba(0,0,0,.25); }
+.seat.me { border-color: var(--gold); }
+.seat .sn { font-weight: 800; font-size: 15px; word-break: break-word; }
+.seat .ss { font-size: 11px; color: var(--muted); }
+.seat .team { font-size: 10px; font-weight: 800; letter-spacing: .6px; padding: 2px 6px; border-radius: 6px; align-self: center; }
+.teamA { background: #2e86de; color: #fff; }
+.teamB { background: #e1703a; color: #fff; }
+.tablemid { grid-column: 2; grid-row: 2; aspect-ratio: 1; border-radius: 16px; background: rgba(0,0,0,.25); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--muted); font-size: 13px; text-align: center; padding: 6px; }
+.s-top { grid-column: 2; grid-row: 1; }
+.s-left { grid-column: 1; grid-row: 2; }
+.s-right { grid-column: 3; grid-row: 2; }
+.s-bottom { grid-column: 2; grid-row: 3; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.1); }
+
+/* ---------- taş ---------- */
+.tile {
+  width: var(--tw); height: var(--th); border-radius: calc(var(--tw) * .16);
+  background: linear-gradient(180deg, #fffef8 0%, var(--tile) 60%, #efe8d4 100%);
+  box-shadow: 0 1px 0 #cfc5a8, 0 2px 3px rgba(0,0,0,.35);
+  position: relative; display: flex; align-items: flex-start; justify-content: center;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; flex: none;
+}
+.tile .num { font-weight: 900; font-size: calc(var(--tw) * .66); line-height: 1; margin-top: calc(var(--th) * .12); font-family: 'Archivo Black', 'Arial Black', Arial, sans-serif; }
+.tile::after { content: ''; position: absolute; bottom: calc(var(--th) * .14); left: 50%; width: calc(var(--tw) * .24); height: calc(var(--tw) * .24); border-radius: 50%; transform: translateX(-50%); background: currentColor; opacity: .85; }
+.tile.c0 { color: var(--c0); } .tile.c1 { color: var(--c1); } .tile.c2 { color: var(--c2); } .tile.c3 { color: var(--c3); }
+.tile .badge { position: absolute; top: -3px; right: -3px; font-size: calc(var(--tw) * .42); line-height: 1; min-width: calc(var(--tw) * .48); height: calc(var(--tw) * .48); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; }
+.tile .badge.star { background: #f0a500; box-shadow: 0 0 0 1.5px #fff; }
+.tile .badge.clover { background: #2a8f4f; box-shadow: 0 0 0 1.5px #fff; }
+.tile.back { background: linear-gradient(160deg, #f3e3b4, #d8c08a); }
+.tile.back::after { display: none; }
+.tile.sel { transform: translateY(-22%); box-shadow: 0 0 0 2px var(--gold), 0 4px 8px rgba(0,0,0,.45); }
+.tile.fresh { box-shadow: 0 0 0 2px #6fe39a, 0 2px 3px rgba(0,0,0,.35); }
+.tile.dragsrc { opacity: .25; }
+.tile.ghost { position: fixed; z-index: 99; pointer-events: none; transform: scale(1.18); box-shadow: 0 8px 18px rgba(0,0,0,.5); }
+.mini { --tw: var(--mw); --th: var(--mh); }
+.mini .num { font-size: calc(var(--tw) * .62); }
+.tiny { --tw: 17px; --th: 23px; }
+.tiny .num { font-size: 11px; }
+.tiny::after, .mini::after { width: 3px; height: 3px; }
+.ph { width: var(--tw); height: var(--th); border-radius: calc(var(--tw) * .16); border: 2px dashed rgba(255,255,255,.25); flex: none; }
+
+/* ---------- oyun ---------- */
+.game { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.topbar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(0,0,0,.25); font-size: 12px; flex: none; }
+.topbar .ib { border: 0; background: rgba(255,255,255,.12); color: var(--ink); border-radius: 8px; padding: 6px 9px; font-weight: 800; font-size: 13px; }
+.topbar .info { display: flex; align-items: center; gap: 5px; color: var(--muted); white-space: nowrap; }
+.topbar .info b { color: var(--ink); }
+.topbar .sp { flex: 1; }
+.opps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 6px 8px 2px; flex: none; }
+.opp { background: rgba(0,0,0,.22); border-radius: 10px; padding: 5px 7px; min-width: 0; border: 2px solid transparent; display: flex; gap: 6px; align-items: center; }
+.opp.turn { border-color: var(--gold); background: rgba(242,193,78,.14); }
+.opp .oi { flex: 1; min-width: 0; }
+.opp .on { font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.opp .os { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.opp .os .op { color: #7ee2a8; font-weight: 700; }
+.opp .pos { font-size: 9px; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+.tablearea { flex: 1; overflow-y: auto; padding: 6px 8px; min-height: 50px; -webkit-overflow-scrolling: touch; }
+.tablearea .empty { text-align: center; padding: 14px 4px; font-size: 13px; }
+.owner { margin-bottom: 6px; }
+.owner .ol { font-size: 11px; color: var(--muted); margin: 0 0 3px 2px; font-weight: 700; }
+.mrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.meld { display: flex; gap: 1px; padding: 3px; border-radius: 7px; background: rgba(0,0,0,.18); border: 1.5px solid transparent; }
+.meld.can { border-color: #6fe39a; background: rgba(111,227,154,.15); }
+.meld.over { border-color: var(--gold); background: rgba(242,193,78,.25); }
+.mid { display: flex; align-items: center; gap: 8px; padding: 6px 8px; flex: none; background: rgba(0,0,0,.12); }
+.pile { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: calc(var(--tw) + 14px); padding: 4px 6px; border-radius: 10px; border: 2px solid transparent; touch-action: none; }
+.pile .cap { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
+.pile.act { border-color: var(--gold); background: rgba(242,193,78,.12); cursor: pointer; }
+.pile.act .cap { color: var(--gold); }
+.pile.over { border-color: #6fe39a; background: rgba(111,227,154,.18); }
+.deckwrap { position: relative; }
+.deckwrap .cnt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #6b4b12; font-size: calc(var(--tw) * .5); }
+.status { flex: 1; font-size: 13px; line-height: 1.3; text-align: center; min-width: 0; }
+.status b { color: var(--gold); }
+.status .log { font-size: 11px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar { display: flex; gap: 6px; align-items: center; padding: 6px 8px; flex: none; overflow-x: auto; }
+.bar .cnt { font-size: 12px; color: var(--muted); white-space: nowrap; margin-right: auto; line-height: 1.25; }
+.bar .cnt b { color: var(--ink); }
+.bar .cnt b.okk { color: #7ee2a8; }
+.bar .btn { padding: 9px 11px; font-size: 13px; white-space: nowrap; }
+.rack {
+  flex: none; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, var(--wood), var(--wood2));
+  border-top: 3px solid #a87440; display: flex; flex-direction: column; gap: 4px; touch-action: none;
+}
+.rrow { display: grid; grid-template-columns: repeat(15, calc(var(--tw) + 3px)); justify-content: center; gap: 0; padding-bottom: 3px; border-bottom: 3px solid rgba(0,0,0,.25); }
+.slot { height: calc(var(--th) + 2px); display: flex; align-items: flex-end; justify-content: center; border-radius: 4px; }
+.slot.over { background: rgba(255,255,255,.18); }
+.spect { padding: 14px; text-align: center; color: var(--muted); font-size: 14px; background: rgba(0,0,0,.2); }
+
+/* ---------- katmanlar ---------- */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: #163b2a; width: 100%; max-width: 560px; max-height: 88dvh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0,0,0,.4); }
+@media (min-height: 600px) and (min-width: 600px) { .overlay { align-items: center; } .sheet { border-radius: 18px; } }
+.sheet h3 { margin: 0 0 10px; font-size: 19px; }
+.sheet .acts { display: flex; gap: 8px; margin-top: 14px; }
+.sheet .acts .btn { flex: 1; }
+table.sc { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.sc th, table.sc td { padding: 7px 5px; text-align: right; border-bottom: 1px solid rgba(255,255,255,.08); }
+table.sc th:first-child, table.sc td:first-child { text-align: left; }
+table.sc th { color: var(--muted); font-weight: 700; font-size: 12px; }
+table.sc tr.tot td { font-weight: 900; border-top: 2px solid rgba(255,255,255,.25); }
+table.sc td.neg { color: #7ee2a8; }
+table.sc td.pos { color: #ffb4a6; }
+.res { display: flex; flex-direction: column; gap: 8px; }
+.res .rp { background: rgba(0,0,0,.2); border-radius: 10px; padding: 9px 10px; display: flex; gap: 8px; align-items: center; }
+.res .rp .grow { flex: 1; min-width: 0; }
+.res .rp .rn { font-weight: 800; }
+.res .rp .rd { font-size: 12px; color: var(--muted); }
+.res .rp .rv { font-weight: 900; font-size: 18px; }
+.res .rp .rv.neg { color: #7ee2a8; }
+.res .rp .rv.pos { color: #ffb4a6; }
+.res .rp .rt { display: flex; flex-wrap: wrap; gap: 1px; margin-top: 4px; }
+.menu .btn { display: block; width: 100%; margin-bottom: 8px; text-align: left; }
+.rules p, .rules li { font-size: 14px; line-height: 1.5; }
+.rules ul { padding-left: 18px; margin: 6px 0; }
+.toast { position: fixed; left: 50%; bottom: 46%; transform: translateX(-50%); z-index: 120; background: rgba(15,15,15,.92); color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 14px; max-width: 88vw; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,.4); pointer-events: none; animation: tin .18s ease-out; }
+@keyframes tin { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.tip { margin: 6px 8px 0; font-size: 12px; background: rgba(0,0,0,.3); border-radius: 8px; padding: 6px 9px; display: flex; gap: 8px; align-items: center; color: var(--muted); }
+.tip button { border: 0; background: none; color: var(--ink); font-weight: 800; }
+
+.ctl { flex: none; display: flex; flex-direction: column; }
+.topbar .okl { font-size: 11px; }
+@media (max-width: 370px) { .topbar .okl { display: none; } .topbar { gap: 6px; } }
+@media (orientation: landscape) and (max-height: 540px) {
+  .game { display: grid; grid-template-columns: minmax(160px, 26%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  .topbar, .ctl, .rack, .spect { grid-column: 1 / -1; }
+  .tip { display: none; }
+  .opps { grid-template-columns: minmax(0, 1fr); grid-auto-rows: min-content; align-content: start; overflow-y: auto; padding: 6px 0 6px 8px; }
+  .opp { padding: 4px 7px; }
+  .tablearea { min-height: 0; }
+  .ctl { flex-direction: row; align-items: center; background: rgba(0,0,0,.12); }
+  .ctl .mid { flex: 1.1; background: none; padding: 3px 8px; min-width: 0; }
+  .ctl .bar { flex: 1; padding: 3px 8px; }
+  .pile { padding: 2px 5px; }
+  .status .log { display: none; }
+}
+
+.linkbox { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(0,0,0,.3); color: var(--ink); font-size: 13px; word-break: break-all; user-select: all; -webkit-user-select: all; }
+.connbar { position: fixed; top: 0; left: 0; right: 0; z-index: 110; background: #b23b2e; color: #fff; text-align: center; font-size: 13px; font-weight: 700; padding: 6px 8px calc(6px); }
+.spect .btn { margin: 3px; }
+
+#app { padding-top: env(safe-area-inset-top); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.OKEY_MQTT = {"ns": "yc101-x7q4m2", "urls": ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"]};</script>
+<script src="mqtt.min.js"></script>
+<script>
+// ===================== MQTT DEPOSU (Claude dışı sürüm) =====================
+// Claude'un db arayüzünün oyunun kullandığı kısmını, herkese açık bir MQTT
+// aracısındaki "kalıcı" (retained) mesajlarla taklit eder. Her belge bir konu.
+function MqttDB(opts) {
+  const NS = opts.ns;
+  const urls = opts.urls;
+  const mirror = new Map();
+  const seen = new Set();
+  const docSubs = new Map();
+  const colSubs = new Set();
+  const statusSubs = new Set();
+  let client = null, synced = false, quietT = null, urlIdx = 0, failT = null;
+  const state = { connected: false, synced: false, url: null };
+  const LS = 'okey101:mirror:';
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const load = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+  const topic = (p) => NS + '/' + p;
+  const pathOf = (t) => t.slice(NS.length + 1);
+  const copy = (d) => JSON.parse(JSON.stringify(d));
+  function snapOf(path) {
+    const d = mirror.get(path);
+    return { id: path.split('/').pop(), exists: d !== undefined, data: () => (d === undefined ? undefined : copy(d)), metadata: { fromCache: !synced, hasPendingWrites: false } };
+  }
+  function colSnap(q) {
+    const depth = q.path.split('/').length + 1;
+    let docs = [...mirror.keys()].filter((k) => k.startsWith(q.path + '/') && k.split('/').length === depth).map(snapOf);
+    if (q.ord) {
+      const [f, dir] = q.ord;
+      docs.sort((a, b) => ((a.data()[f] || 0) - (b.data()[f] || 0)) * (dir === 'desc' ? -1 : 1));
+    }
+    if (q.lim) docs = docs.slice(0, q.lim);
+    return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: !synced }, docChanges: () => [] };
+  }
+  function emit(path) {
+    const s = docSubs.get(path);
+    if (s) s.forEach((cb) => { try { cb(snapOf(path)); } catch (e) { console.error(e); } });
+    const cp = path.split('/').slice(0, -1).join('/');
+    colSubs.forEach((q) => { if (q.path === cp) try { q.cb(colSnap(q)); } catch (e) { console.error(e); } });
+  }
+  function emitAll() {
+    for (const [p, s] of docSubs) s.forEach((cb) => { try { cb(snapOf(p)); } catch (e) { console.error(e); } });
+    colSubs.forEach((q) => { try { q.cb(colSnap(q)); } catch (e) { console.error(e); } });
+  }
+  function setStatus() {
+    state.connected = !!(client && client.connected);
+    state.synced = synced;
+    statusSubs.forEach((f) => f({ ...state }));
+  }
+  function markSyncedSoon() {
+    clearTimeout(quietT);
+    quietT = setTimeout(() => {
+      const first = !synced;
+      synced = true;
+      setStatus();
+      emitAll();
+      if (first) repair();
+    }, 700);
+  }
+  // Aracı yeniden başladıysa ve bir masa kaybolduysa, son bilinen hâli geri yaz.
+  function repair() {
+    let keys = [];
+    try { keys = Object.keys(localStorage).filter((k) => k.startsWith(LS)); } catch (e) {}
+    for (const k of keys) {
+      const path = k.slice(LS.length);
+      if (seen.has(path)) continue;
+      const raw = load(k);
+      if (!raw) continue;
+      try {
+        const d = JSON.parse(raw);
+        if (d && d.updated && Date.now() - d.updated < 3 * 864e5) publish(path, d);
+      } catch (e) {}
+    }
+  }
+  function onMessage(t, payload) {
+    if (!t.startsWith(NS + '/')) return;
+    const p = pathOf(t);
+    seen.add(p);
+    let d = null;
+    if (payload && payload.length) {
+      try { d = JSON.parse(new TextDecoder().decode(payload)); } catch (e) { return; }
+    }
+    if (!d || d.__deleted) mirror.delete(p);
+    else {
+      const cur = mirror.get(p);
+      if (cur && cur.code && d.code === cur.code && cur.created === d.created && (d.v || 0) < (cur.v || 0)) return;
+      mirror.set(p, d);
+      if (p.split('/').length === 2) save(LS + p, JSON.stringify(d));
+    }
+    if (synced) emit(p);
+    else markSyncedSoon();
+  }
+  function connect() {
+    const url = urls[urlIdx % urls.length];
+    state.url = url;
+    try { if (client) client.end(true); } catch (e) {}
+    synced = false;
+    client = mqtt.connect(url, {
+      clientId: 'o101_' + Math.random().toString(36).slice(2, 12),
+      clean: true, keepalive: 30, reconnectPeriod: 2500, connectTimeout: 8000, protocolVersion: 4,
+    });
+    clearTimeout(failT);
+    failT = setTimeout(() => {
+      if (!client.connected && !synced) { urlIdx++; connect(); }
+    }, 9000);
+    client.on('connect', () => {
+      clearTimeout(failT);
+      setStatus();
+      client.subscribe(NS + '/masalar/#', { qos: 1 }, (err) => {
+        if (err) return;
+        markSyncedSoon();
+      });
+    });
+    client.on('message', onMessage);
+    client.on('close', setStatus);
+    client.on('offline', setStatus);
+    client.on('reconnect', setStatus);
+    client.on('error', () => {});
+  }
+  function publish(path, data) {
+    return new Promise((res, rej) => {
+      const body = data === null ? '' : JSON.stringify(data);
+      const to = setTimeout(() => rej({ code: 'unavailable', message: 'timeout' }), 12000);
+      client.publish(topic(path), body, { qos: 1, retain: true }, (err) => {
+        clearTimeout(to);
+        if (err) rej({ code: 'unavailable', message: String(err) });
+        else res();
+      });
+    });
+  }
+  function whenSynced(ms = 6000) {
+    if (synced) return Promise.resolve();
+    return new Promise((res) => {
+      const t0 = Date.now();
+      const iv = setInterval(() => { if (synced || Date.now() - t0 > ms) { clearInterval(iv); res(); } }, 100);
+    });
+  }
+  function doc(path) {
+    return {
+      path, id: path.split('/').pop(),
+      get: async () => { await whenSynced(); return snapOf(path); },
+      set: async (data) => {
+        const d = copy(data);
+        mirror.set(path, d);
+        seen.add(path);
+        if (path.split('/').length === 2) save(LS + path, JSON.stringify(d));
+        emit(path);
+        await publish(path, d);
+      },
+      update: async (data) => { const d = { ...(mirror.get(path) || {}), ...copy(data) }; mirror.set(path, d); emit(path); await publish(path, d); },
+      delete: async () => {
+        mirror.delete(path);
+        try { localStorage.removeItem(LS + path); } catch (e) {}
+        emit(path);
+        await publish(path, path.split('/').length === 2 ? { __deleted: true, at: Date.now() } : null);
+      },
+      acquire: async () => ({ acquired: true }),
+      onSnapshot: (next) => {
+        if (!docSubs.has(path)) docSubs.set(path, new Set());
+        docSubs.get(path).add(next);
+        setTimeout(() => next(snapOf(path)), 0);
+        return () => docSubs.get(path) && docSubs.get(path).delete(next);
+      },
+      collection: (sub) => collection(path + '/' + sub),
+    };
+  }
+  function collection(path) {
+    const mk = (q) => ({
+      path,
+      doc: (id) => doc(path + '/' + (id || Math.random().toString(36).slice(2, 12))),
+      orderBy: (f, dir) => mk({ ...q, ord: [f, dir || 'asc'] }),
+      limit: (n) => mk({ ...q, lim: n }),
+      where: () => mk(q),
+      get: async () => { await whenSynced(); return colSnap({ path, ...q }); },
+      onSnapshot: (next) => {
+        const sub = { path, ...q, cb: next };
+        colSubs.add(sub);
+        setTimeout(() => next(colSnap(sub)), 0);
+        return () => colSubs.delete(sub);
+      },
+    });
+    return mk({});
+  }
+  connect();
+  return {
+    doc, collection,
+    onStatus: (f) => { statusSubs.add(f); f({ ...state }); return () => statusSubs.delete(f); },
+    reconnect: () => { urlIdx++; connect(); },
+  };
+}
+
+</script>
+<script>
+// ===================== 101 OKEY MOTORU =====================
+// Taş kimlikleri: 0..103 normal taşlar (iki takım), 104-105 sahte okey.
+// k = id % 52 -> renk = floor(k/13), sayı = k%13 + 1
+const E = (() => {
+  const RENK = ['Kırmızı', 'Sarı', 'Mavi', 'Siyah'];
+
+  function rnd(n) {
+    try {
+      const u = new Uint32Array(1);
+      crypto.getRandomValues(u);
+      return u[0] % n;
+    } catch (e) {
+      return Math.floor(Math.random() * n);
+    }
+  }
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = rnd(i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+
+  function base(id) {
+    if (id >= 104) return null;
+    const k = id % 52;
+    return { c: (k / 13) | 0, n: (k % 13) + 1 };
+  }
+  const isFake = (id) => id >= 104;
+  function isJoker(id, ok) {
+    if (id >= 104) return false;
+    const k = id % 52;
+    return ((k / 13) | 0) === ok.c && (k % 13) + 1 === ok.n;
+  }
+  // Etkin değer: okey (joker) için null, sahte okey için okeyin değeri
+  function eff(id, ok) {
+    if (id >= 104) return { c: ok.c, n: ok.n };
+    if (isJoker(id, ok)) return null;
+    return base(id);
+  }
+  function faceVal(id, ok) {
+    const e = eff(id, ok);
+    return e ? e.n : 0;
+  }
+  function tileName(id, ok) {
+    if (isJoker(id, ok)) return 'Okey';
+    const e = eff(id, ok);
+    return (isFake(id) ? 'Sahte okey (' : '') + RENK[e.c] + ' ' + e.n + (isFake(id) ? ')' : '');
+  }
+
+  // ---------- Per doğrulama ----------
+  function runOrdered(ids, ok) {
+    if (ids.length < 3) return null;
+    let color = -1, start = null;
+    for (let i = 0; i < ids.length; i++) {
+      const e = eff(ids[i], ok);
+      if (!e) continue;
+      if (color < 0) color = e.c;
+      else if (e.c !== color) return null;
+      const s = e.n - i;
+      if (start === null) start = s;
+      else if (start !== s) return null;
+    }
+    if (start === null || start < 1 || start + ids.length - 1 > 13) return null;
+    return { type: 'run', color, start, tiles: ids.slice() };
+  }
+  function runAny(ids, ok) {
+    if (ids.length < 3) return null;
+    const reals = [], jok = [];
+    for (const id of ids) {
+      const e = eff(id, ok);
+      if (e) reals.push([id, e]);
+      else jok.push(id);
+    }
+    if (!reals.length) return null;
+    const color = reals[0][1].c;
+    if (reals.some((r) => r[1].c !== color)) return null;
+    reals.sort((a, b) => a[1].n - b[1].n);
+    for (let i = 1; i < reals.length; i++) if (reals[i][1].n === reals[i - 1][1].n) return null;
+    const mn = reals[0][1].n, mx = reals[reals.length - 1][1].n;
+    const span = mx - mn + 1;
+    const need = span - reals.length;
+    if (need > jok.length) return null;
+    const extra = jok.length - need;
+    const top = Math.min(extra, 13 - mx);
+    const bot = extra - top;
+    const start = mn - bot;
+    if (start < 1) return null;
+    const len = span + extra;
+    const tiles = new Array(len).fill(null);
+    for (const [id, e] of reals) tiles[e.n - start] = id;
+    let j = 0;
+    for (let i = 0; i < len; i++) if (tiles[i] === null) tiles[i] = jok[j++];
+    return { type: 'run', color, start, tiles };
+  }
+  function sortSet(tiles, ok) {
+    return tiles.slice().sort((a, b) => {
+      const ea = eff(a, ok), eb = eff(b, ok);
+      if (!ea && !eb) return 0;
+      if (!ea) return 1;
+      if (!eb) return -1;
+      return ea.c - eb.c;
+    });
+  }
+  function setOf(ids, ok) {
+    if (ids.length < 3 || ids.length > 4) return null;
+    let n = null;
+    const cols = new Set();
+    for (const id of ids) {
+      const e = eff(id, ok);
+      if (!e) continue;
+      if (n === null) n = e.n;
+      else if (e.n !== n) return null;
+      if (cols.has(e.c)) return null;
+      cols.add(e.c);
+    }
+    if (n === null) return null;
+    return { type: 'set', n, tiles: sortSet(ids, ok) };
+  }
+  function meldValue(m) {
+    if (m.type === 'run') {
+      let s = 0;
+      for (let i = 0; i < m.tiles.length; i++) s += m.start + i;
+      return s;
+    }
+    if (m.type === 'set') return m.n * m.tiles.length;
+    return 0;
+  }
+  // Bir grubu (sıralı taşlar) seri ya da per olarak değerlendir; en yüksek değerliyi seç.
+  function analyzeMeld(ids, ok) {
+    const run = runOrdered(ids, ok) || runAny(ids, ok);
+    const set = setOf(ids, ok);
+    const c = [run, set].filter(Boolean);
+    if (!c.length) return null;
+    c.sort((a, b) => meldValue(b) - meldValue(a));
+    return c[0];
+  }
+  function pairOf(ids, ok) {
+    if (ids.length !== 2) return null;
+    const a = eff(ids[0], ok), b = eff(ids[1], ok);
+    if (!a || !b || (a.c === b.c && a.n === b.n)) return { type: 'pair', tiles: ids.slice() };
+    return null;
+  }
+
+  // ---------- İşleme ----------
+  function addOne(m, id, ok) {
+    const e = eff(id, ok);
+    if (m.type === 'run') {
+      const len = m.tiles.length, end = m.start + len - 1;
+      if (!e) {
+        if (end < 13) return { m: { ...m, tiles: [...m.tiles, id] }, freed: [] };
+        if (m.start > 1) return { m: { ...m, start: m.start - 1, tiles: [id, ...m.tiles] }, freed: [] };
+        return null;
+      }
+      if (e.c !== m.color) return null;
+      if (e.n === m.start - 1) return { m: { ...m, start: m.start - 1, tiles: [id, ...m.tiles] }, freed: [] };
+      if (e.n === end + 1) return { m: { ...m, tiles: [...m.tiles, id] }, freed: [] };
+      if (e.n >= m.start && e.n <= end) {
+        const i = e.n - m.start;
+        const cur = m.tiles[i];
+        if (isJoker(cur, ok)) {
+          const t = m.tiles.slice();
+          t[i] = id;
+          return { m: { ...m, tiles: t }, freed: [cur] };
+        }
+      }
+      return null;
+    }
+    if (m.type === 'set') {
+      if (!e) {
+        if (m.tiles.length < 4) return { m: { ...m, tiles: sortSet([...m.tiles, id], ok) }, freed: [] };
+        return null;
+      }
+      if (e.n !== m.n) return null;
+      const cols = m.tiles.map((t) => eff(t, ok)).filter(Boolean).map((x) => x.c);
+      if (cols.includes(e.c)) return null;
+      if (m.tiles.length < 4) return { m: { ...m, tiles: sortSet([...m.tiles, id], ok) }, freed: [] };
+      const ji = m.tiles.findIndex((t) => isJoker(t, ok));
+      if (ji < 0) return null;
+      const t = m.tiles.slice();
+      const j = t[ji];
+      t.splice(ji, 1);
+      t.push(id);
+      return { m: { ...m, tiles: sortSet(t, ok) }, freed: [j] };
+    }
+    return null;
+  }
+  function addMany(m, ids, ok) {
+    let cur = m;
+    let rest = ids.slice();
+    const freed = [];
+    let progress = true;
+    while (rest.length && progress) {
+      progress = false;
+      for (let i = 0; i < rest.length; i++) {
+        const r = addOne(cur, rest[i], ok);
+        if (r) {
+          cur = r.m;
+          freed.push(...r.freed);
+          rest.splice(i, 1);
+          progress = true;
+          break;
+        }
+      }
+    }
+    if (rest.length) return null;
+    return { m: cur, freed };
+  }
+  function isIslek(G, id) {
+    if (isJoker(id, G.okey)) return false;
+    return G.melds.some((m) => m.type !== 'pair' && addOne(m, id, G.okey));
+  }
+
+  // ---------- Otomatik dizme ----------
+  function sumRange(a, b) {
+    let s = 0;
+    for (let i = a; i <= b; i++) s += i;
+    return s;
+  }
+  function solveSeri(hand, ok) {
+    const typeIds = Array.from({ length: 52 }, () => []);
+    const jok = [];
+    for (const id of hand) {
+      const e = eff(id, ok);
+      if (!e) jok.push(id);
+      else typeIds[e.c * 13 + e.n - 1].push(id);
+    }
+    const cnt = typeIds.map((a) => a.length);
+    const memo = new Map();
+    let steps = 0;
+    function dfs(pos, J) {
+      while (pos < 52 && cnt[pos] === 0) pos++;
+      if (pos >= 52) return { v: 0, ms: null };
+      const key = pos + '|' + J + '|' + cnt.slice(pos).join('');
+      const hit = memo.get(key);
+      if (hit) return hit;
+      if (++steps > 150000) return { v: 0, ms: null };
+      cnt[pos]--;
+      const skip = dfs(pos, J);
+      let best = { v: skip.v, ms: skip.ms };
+      const c = (pos / 13) | 0, n = (pos % 13) + 1;
+      // seriler: pos en küçük gerçek taş
+      for (let b = 0; b <= J && n - b >= 1; b++) {
+        let usedJ = b;
+        const used = [];
+        const seq = [];
+        for (let k = 0; k < b; k++) seq.push(-1);
+        seq.push(pos);
+        let m = n;
+        for (;;) {
+          if (seq.length >= 3) {
+            const start = n - b;
+            const val = sumRange(start, start + seq.length - 1);
+            const r = dfs(pos, J - usedJ);
+            if (val + r.v > best.v) best = { v: val + r.v, ms: { d: { t: 'run', keys: seq.slice() }, next: r.ms } };
+          }
+          m++;
+          if (m > 13) break;
+          const k2 = c * 13 + m - 1;
+          if (cnt[k2] > 0) {
+            cnt[k2]--;
+            used.push(k2);
+            seq.push(k2);
+          } else if (usedJ < J) {
+            usedJ++;
+            seq.push(-1);
+          } else break;
+        }
+        for (const k2 of used) cnt[k2]++;
+      }
+      // perler: pos en küçük renkli taş
+      const others = [];
+      for (let c2 = c + 1; c2 < 4; c2++) if (cnt[c2 * 13 + n - 1] > 0) others.push(c2 * 13 + n - 1);
+      for (let mask = 0; mask < 1 << others.length; mask++) {
+        const sel = others.filter((_, i) => (mask >> i) & 1);
+        for (let j = 0; j <= J; j++) {
+          const size = 1 + sel.length + j;
+          if (size < 3 || size > 4) continue;
+          sel.forEach((k) => cnt[k]--);
+          const r = dfs(pos, J - j);
+          const val = n * size;
+          if (val + r.v > best.v)
+            best = { v: val + r.v, ms: { d: { t: 'set', keys: [pos, ...sel, ...Array(j).fill(-1)] }, next: r.ms } };
+          sel.forEach((k) => cnt[k]++);
+        }
+      }
+      cnt[pos]++;
+      memo.set(key, best);
+      return best;
+    }
+    const res = dfs(0, jok.length);
+    const pools = typeIds.map((a) => a.slice());
+    const jp = jok.slice();
+    const groups = [];
+    for (let l = res.ms; l; l = l.next) {
+      groups.push(l.d.keys.map((k) => (k >= 0 ? pools[k].pop() : jp.pop())));
+    }
+    const used = new Set(groups.flat());
+    const rest = hand.filter((id) => !used.has(id));
+    return { value: res.v, groups, rest };
+  }
+  function solvePairs(hand, ok) {
+    const byType = new Map();
+    const jok = [];
+    for (const id of hand) {
+      const e = eff(id, ok);
+      if (!e) {
+        jok.push(id);
+        continue;
+      }
+      const k = e.c * 13 + e.n - 1;
+      if (!byType.has(k)) byType.set(k, []);
+      byType.get(k).push(id);
+    }
+    const groups = [], singles = [];
+    for (const [, ids] of [...byType.entries()].sort((a, b) => a[0] - b[0])) {
+      if (ids.length >= 2) groups.push([ids[0], ids[1]]);
+      else singles.push(ids[0]);
+    }
+    singles.sort((a, b) => faceVal(b, ok) - faceVal(a, ok));
+    while (jok.length && singles.length) groups.push([singles.shift(), jok.pop()]);
+    while (jok.length >= 2) groups.push([jok.pop(), jok.pop()]);
+    const rest = [...singles, ...jok];
+    return { count: groups.length, groups, rest };
+  }
+  function sortTiles(ids, ok) {
+    return ids.slice().sort((a, b) => {
+      const ea = eff(a, ok), eb = eff(b, ok);
+      if (!ea && !eb) return 0;
+      if (!ea) return 1;
+      if (!eb) return -1;
+      return ea.c - eb.c || ea.n - eb.n;
+    });
+  }
+
+  // ---------- Oyun akışı ----------
+  const teamOf = (s) => s % 2;
+  const partnerOf = (s) => (s + 2) % 4;
+  function logPush(G, s) {
+    G.log = (G.log || []).concat([{ t: Date.now(), s }]).slice(-14);
+  }
+  function pname(G, s) {
+    return (G.players[s] && G.players[s].name) || 'Oyuncu ' + (s + 1);
+  }
+
+  function newGame(table, players) {
+    const G = {
+      code: table.code,
+      created: table.created || Date.now(),
+      host: table.host,
+      hostName: table.hostName || '',
+      settings: table.settings,
+      players,
+      phase: 'playing',
+      handNo: 0,
+      starter: rnd(4),
+      rows: [],
+      log: [],
+      v: (table.v || 0) + 1,
+    };
+    dealHand(G);
+    return G;
+  }
+  function dealHand(G) {
+    const deck = shuffle([...Array(106).keys()]);
+    // gösterge: sahte olmayan rastgele taş
+    let gi = deck.findIndex((id) => id < 104);
+    const indicator = deck.splice(gi, 1)[0];
+    const ib = base(indicator);
+    G.indicator = indicator;
+    G.okey = { c: ib.c, n: (ib.n % 13) + 1 };
+    G.hands = [[], [], [], []];
+    for (let s = 0; s < 4; s++) {
+      const cnt = s === G.starter ? 22 : 21;
+      for (let i = 0; i < cnt; i++) G.hands[s].push(deck.pop());
+    }
+    G.deck = deck;
+    G.discards = [[], [], [], []];
+    G.melds = [];
+    G.opened = [null, null, null, null];
+    G.maxOpen = { seri: 0, cift: 0 };
+    G.turn = G.starter;
+    G.stage = 'play';
+    G.side = null;
+    G.noSide = false;
+    G.turnOpened = false;
+    G.dealId = rnd(1e9);
+    G.handPen = [0, 0, 0, 0];
+    G.penNotes = [[], [], [], []];
+    G.result = null;
+    G.handNo = (G.handNo || 0) + 1;
+    G.phase = 'playing';
+    logPush(G, G.handNo + '. el dağıtıldı. ' + pname(G, G.starter) + ' başlıyor.');
+  }
+  function thresholds(G) {
+    const k = G.settings.katlamali;
+    return {
+      seri: k ? Math.max(101, G.maxOpen.seri + 1) : 101,
+      cift: k ? Math.max(5, G.maxOpen.cift + 1) : 5,
+    };
+  }
+  function addPen(G, s, amt, why) {
+    G.handPen[s] += amt;
+    G.penNotes[s].push(why + ' ' + amt);
+  }
+  function fail(err) {
+    return { ok: false, err };
+  }
+  function mustTurn(G, seat, stage) {
+    if (G.phase !== 'playing') return 'Şu an oyun oynanmıyor.';
+    if (G.turn !== seat) return 'Sıra sende değil.';
+    if (stage && G.stage !== stage)
+      return stage === 'draw' ? 'Önce bir taş atmalısın.' : 'Önce desteden ya da soldan taş almalısın.';
+    return null;
+  }
+  const prevSeat = (s) => (s + 3) % 4;
+  const nextSeat = (s) => (s + 1) % 4;
+
+  function draw(G0, seat) {
+    const e = mustTurn(G0, seat, 'draw');
+    if (e) return fail(e);
+    const G = clone(G0);
+    if (!G.deck.length) return fail('Destede taş kalmadı.');
+    const id = G.deck.pop();
+    G.hands[seat].push(id);
+    G.stage = 'play';
+    G.noSide = false;
+    G.lastDrawn = id;
+    logPush(G, pname(G, seat) + ' desteden çekti.');
+    return { ok: true, G, drawn: id };
+  }
+  function takeSide(G0, seat) {
+    const e = mustTurn(G0, seat, 'draw');
+    if (e) return fail(e);
+    if (G0.noSide) return fail('Bu tur soldan alamazsın, desteden çek.');
+    const p = prevSeat(seat);
+    const pile = G0.discards[p];
+    if (!pile.length) return fail('Solunda alınacak taş yok.');
+    const id = pile[pile.length - 1];
+    if (isJoker(id, G0.okey)) return fail('Atılan okey alınamaz.');
+    const G = clone(G0);
+    G.discards[p].pop();
+    G.hands[seat].push(id);
+    G.stage = 'play';
+    G.lastDrawn = id;
+    G.side = { tile: id, from: p, mustOpen: !G.opened[seat] };
+    logPush(G, pname(G, seat) + ' soldan ' + tileName(id, G.okey) + ' aldı.');
+    return { ok: true, G, drawn: id };
+  }
+  function returnSide(G0, seat) {
+    const e = mustTurn(G0, seat, 'play');
+    if (e) return fail(e);
+    if (!G0.side || !G0.side.mustOpen || G0.opened[seat]) return fail('Geri bırakılacak taş yok.');
+    const G = clone(G0);
+    const id = G.side.tile;
+    G.hands[seat] = G.hands[seat].filter((x) => x !== id);
+    G.discards[G.side.from].push(id);
+    G.side = null;
+    G.stage = 'draw';
+    G.noSide = true;
+    logPush(G, pname(G, seat) + ' aldığı taşı geri bıraktı.');
+    return { ok: true, G };
+  }
+  function checkOwned(G, seat, groups) {
+    const all = groups.flat();
+    if (new Set(all).size !== all.length) return 'Aynı taş iki kez seçilmiş.';
+    const h = new Set(G.hands[seat]);
+    if (!all.every((id) => h.has(id))) return 'Bu taşlar elinde değil.';
+    if (G.hands[seat].length - all.length < 1) return 'Elinde atmak için en az bir taş kalmalı.';
+    return null;
+  }
+  function open(G0, seat, groups, route) {
+    const e = mustTurn(G0, seat, 'play');
+    if (e) return fail(e);
+    if (G0.opened[seat]) return fail('Elini zaten açtın.');
+    if (!groups.length) return fail('Açılacak per yok.');
+    const ce = checkOwned(G0, seat, groups);
+    if (ce) return fail(ce);
+    const ok = G0.okey;
+    const th = thresholds(G0);
+    let melds, value;
+    if (route === 'cift') {
+      melds = groups.map((g) => pairOf(g, ok));
+      if (melds.some((m) => !m)) return fail('Seçili gruplardan biri çift değil.');
+      value = melds.length;
+      if (value < th.cift) return fail('Çiftten açmak için en az ' + th.cift + ' çift gerekir (sende ' + value + ').');
+    } else {
+      melds = groups.map((g) => analyzeMeld(g, ok));
+      if (melds.some((m) => !m)) return fail('Seçili gruplardan biri geçerli bir per değil.');
+      value = melds.reduce((a, m) => a + meldValue(m), 0);
+      if (value < th.seri) return fail('Açmak için en az ' + th.seri + ' gerekir (sende ' + value + ').');
+    }
+    const all = groups.flat();
+    if (G0.side && G0.side.mustOpen && !all.includes(G0.side.tile))
+      return fail('Soldan aldığın taşı açtığın perlerin içinde kullanmalısın.');
+    const G = clone(G0);
+    const type = route === 'cift' ? 'cift' : 'seri';
+    G.opened[seat] = { type, value };
+    if (value > G.maxOpen[type]) G.maxOpen[type] = value;
+    G.turnOpened = true;
+    G.hands[seat] = G.hands[seat].filter((id) => !all.includes(id));
+    let mid = G.meldSeq || 0;
+    for (const m of melds) G.melds.push({ ...m, id: ++mid, owner: seat });
+    G.meldSeq = mid;
+    logPush(G, pname(G, seat) + (type === 'cift' ? ' ' + value + ' çiftle' : ' ' + value + ' ile') + ' elini açtı.');
+    if (G.side && G.side.mustOpen) {
+      if (G.settings.yanaCeza !== false) {
+        const mult = type === 'cift' ? 20 : 10;
+        const pen = faceVal(G.side.tile, ok) * mult;
+        if (pen > 0) {
+          addPen(G, G.side.from, pen, 'Yana el açtırma');
+          logPush(G, pname(G, G.side.from) + ' yana el açtırdı: ' + pen + ' ceza.');
+        }
+      }
+      G.side.mustOpen = false;
+    }
+    return { ok: true, G };
+  }
+  function lay(G0, seat, groups) {
+    const e = mustTurn(G0, seat, 'play');
+    if (e) return fail(e);
+    const op = G0.opened[seat];
+    if (!op) return fail('Per indirmek için önce elini açmalısın.');
+    if (!groups.length) return fail('İndirilecek per yok.');
+    const ce = checkOwned(G0, seat, groups);
+    if (ce) return fail(ce);
+    const ok = G0.okey;
+    const melds = groups.map((g) => (op.type === 'cift' ? pairOf(g, ok) : analyzeMeld(g, ok)));
+    if (melds.some((m) => !m))
+      return fail(op.type === 'cift' ? 'Çiftten açtığın için sadece çift indirebilirsin.' : 'Seçili gruplardan biri geçerli bir per değil.');
+    const G = clone(G0);
+    const all = groups.flat();
+    G.hands[seat] = G.hands[seat].filter((id) => !all.includes(id));
+    let mid = G.meldSeq || 0;
+    for (const m of melds) G.melds.push({ ...m, id: ++mid, owner: seat });
+    G.meldSeq = mid;
+    logPush(G, pname(G, seat) + ' ' + melds.length + ' per indirdi.');
+    return { ok: true, G };
+  }
+  function addTo(G0, seat, meldId, ids) {
+    const e = mustTurn(G0, seat, 'play');
+    if (e) return fail(e);
+    if (!G0.opened[seat]) return fail('İşlemek için önce elini açmalısın.');
+    if (!ids.length) return fail('İşlemek için taş seç.');
+    const ce = checkOwned(G0, seat, [ids]);
+    if (ce) return fail(ce);
+    const mi = G0.melds.findIndex((m) => m.id === meldId);
+    if (mi < 0) return fail('Per bulunamadı.');
+    const m = G0.melds[mi];
+    if (m.type === 'pair') return fail('Çiftlere taş işlenmez.');
+    const r = addMany(m, ids, G0.okey);
+    if (!r) return fail('Bu taş(lar) bu pere işlenmiyor.');
+    const G = clone(G0);
+    G.melds[mi] = { ...r.m, id: m.id, owner: m.owner };
+    G.hands[seat] = G.hands[seat].filter((id) => !ids.includes(id)).concat(r.freed);
+    let msg = pname(G, seat) + ' ' + ids.length + ' taş işledi.';
+    if (r.freed.length) {
+      msg = pname(G, seat) + ' yerden okey aldı.';
+      if (m.owner !== seat) {
+        addPen(G, m.owner, 101 * r.freed.length, 'Okeyi alındı');
+        msg += ' ' + pname(G, m.owner) + ' 101 ceza.';
+      }
+    }
+    logPush(G, msg);
+    return { ok: true, G, freed: r.freed };
+  }
+  function discard(G0, seat, id) {
+    const e = mustTurn(G0, seat, 'play');
+    if (e) return fail(e);
+    if (!G0.hands[seat].includes(id)) return fail('Bu taş elinde değil.');
+    if (G0.side && G0.side.mustOpen && !G0.opened[seat])
+      return fail('Soldan aldığın taşla elini açmalısın ya da taşı geri bırakmalısın.');
+    const G = clone(G0);
+    const ok = G.okey;
+    const finishing = G.hands[seat].length === 1;
+    const joker = isJoker(id, ok);
+    if (!finishing) {
+      if (joker) {
+        addPen(G, seat, 101, 'Okey attı');
+        logPush(G, pname(G, seat) + ' okey attı: 101 ceza.');
+      } else if (G.settings.islekCeza !== false && isIslek(G, id)) {
+        addPen(G, seat, 101, 'İşlek attı');
+        logPush(G, pname(G, seat) + ' işlek taş attı: 101 ceza.');
+      }
+    }
+    G.hands[seat] = G.hands[seat].filter((x) => x !== id);
+    G.discards[seat].push(id);
+    if (!G.hands[seat].length) {
+      endHand(G, seat, joker);
+      return { ok: true, G };
+    }
+    logPush(G, pname(G, seat) + ' ' + tileName(id, ok) + ' attı.');
+    G.turn = nextSeat(seat);
+    G.stage = 'draw';
+    G.side = null;
+    G.noSide = false;
+    G.turnOpened = false;
+    G.lastDrawn = null;
+    if (!G.deck.length) endHand(G, -1, false);
+    return { ok: true, G };
+  }
+  function handSum(G, s) {
+    let sum = 0, okeys = 0;
+    for (const id of G.hands[s]) {
+      if (isJoker(id, G.okey)) okeys++;
+      else sum += faceVal(id, G.okey);
+    }
+    return { sum, okeys };
+  }
+  function endHand(G, finisher, okeyFinish) {
+    const esli = G.settings.mode === 'esli';
+    const end = [0, 0, 0, 0];
+    const notes = [[], [], [], []];
+    let kind;
+    if (finisher < 0) {
+      kind = 'deste';
+      const anyOpen = G.opened.some(Boolean);
+      for (let s = 0; s < 4; s++) {
+        if (!anyOpen) {
+          notes[s].push('Kimse açmadı');
+          continue;
+        }
+        const op = G.opened[s];
+        if (!op) {
+          end[s] = 202;
+          notes[s].push('Açmadı 202');
+        } else {
+          const { sum, okeys } = handSum(G, s);
+          const lv = sum * (op.type === 'cift' ? 2 : 1);
+          end[s] = lv + 101 * okeys;
+          notes[s].push('Kalan ' + sum + (op.type === 'cift' ? ' ×2' : '') + (okeys ? ' + okey ' + 101 * okeys : ''));
+        }
+      }
+    } else {
+      const fo = G.opened[finisher];
+      const direct = G.turnOpened && G.opened.every((o, s) => s === finisher || !o);
+      if (direct) {
+        kind = 'elden';
+        const m = okeyFinish ? 2 : 1;
+        for (let s = 0; s < 4; s++) {
+          if (s === finisher) {
+            end[s] = -202 * m;
+            notes[s].push('Elden bitirdi' + (okeyFinish ? ' (okeyle)' : ''));
+          } else if (esli && s === partnerOf(finisher)) {
+            notes[s].push('Eşi bitirdi');
+          } else {
+            end[s] = 404 * m;
+            notes[s].push('Elden biten ' + 404 * m);
+          }
+        }
+      } else {
+        kind = 'bitti';
+        let m = 1;
+        if (fo && fo.type === 'cift') m *= 2;
+        if (okeyFinish) m *= 2;
+        for (let s = 0; s < 4; s++) {
+          if (s === finisher) {
+            end[s] = -101 * m;
+            notes[s].push('Bitirdi' + (fo && fo.type === 'cift' ? ' (çiftten)' : '') + (okeyFinish ? ' (okeyle)' : ''));
+            continue;
+          }
+          if (esli && s === partnerOf(finisher)) {
+            notes[s].push('Eşi bitirdi');
+            continue;
+          }
+          const op = G.opened[s];
+          if (!op) {
+            end[s] = 202 * m;
+            notes[s].push('Açmadı ' + 202 * m);
+          } else {
+            const { sum, okeys } = handSum(G, s);
+            const mm = (op.type === 'cift' ? 2 : 1) * m;
+            end[s] = sum * mm + 101 * okeys;
+            notes[s].push('Kalan ' + sum + (mm > 1 ? ' ×' + mm : '') + (okeys ? ' + okey ' + 101 * okeys : ''));
+          }
+        }
+      }
+    }
+    const pts = [0, 1, 2, 3].map((s) => end[s] + G.handPen[s]);
+    G.result = {
+      kind,
+      finisher,
+      okeyFinish: !!okeyFinish,
+      end,
+      pen: G.handPen.slice(),
+      penNotes: G.penNotes.map((a) => a.slice()),
+      notes,
+      pts,
+      hands: G.hands.map((h) => h.slice()),
+      opened: G.opened.slice(),
+    };
+    G.rows = (G.rows || []).concat([{ hand: G.handNo, pts }]);
+    G.phase = 'handEnd';
+    G.stage = null;
+    if (kind === 'deste') logPush(G, 'Deste bitti, el sona erdi.');
+    else logPush(G, pname(G, finisher) + (kind === 'elden' ? ' elden bitirdi!' : ' eli bitirdi!'));
+  }
+  function totals(G) {
+    const t = [0, 0, 0, 0];
+    for (const r of G.rows || []) for (let s = 0; s < 4; s++) t[s] += r.pts[s];
+    return t;
+  }
+  function isLastHand(G) {
+    const n = G.settings.handCount || 0;
+    return n > 0 && G.handNo >= n;
+  }
+  function nextHand(G0) {
+    if (G0.phase !== 'handEnd') return fail('El henüz bitmedi.');
+    const G = clone(G0);
+    if (isLastHand(G)) {
+      G.phase = 'gameOver';
+      logPush(G, 'Oyun bitti.');
+      return { ok: true, G };
+    }
+    G.starter = nextSeat(G.starter);
+    dealHand(G);
+    return { ok: true, G };
+  }
+  function restart(G0) {
+    const G = clone(G0);
+    G.rows = [];
+    G.handNo = 0;
+    G.starter = rnd(4);
+    dealHand(G);
+    return { ok: true, G };
+  }
+
+  return {
+    RENK, base, eff, isJoker, isFake, faceVal, tileName,
+    analyzeMeld, pairOf, meldValue, addOne, addMany, isIslek,
+    solveSeri, solvePairs, sortTiles,
+    newGame, dealHand, thresholds, draw, takeSide, returnSide, open, lay, addTo, discard,
+    endHand, totals, nextHand, restart, isLastHand, teamOf, partnerOf, prevSeat, nextSeat, pname, clone,
+  };
+})();
+if (typeof module !== 'undefined') module.exports = E;
+
+</script>
+<script>
+// ===================== ARAYÜZ =====================
+(() => {
+  const STANDALONE = !!window.OKEY_MQTT;
+  const COLS = 15, SLOTS = 30;
+  const S = {
+    screen: 'home', conn: 'wait', db: null, user: null, uid: null, canWrite: null, isOwner: false,
+    name: '', tables: [], code: null, table: null, tableRef: null, seats: [null, null, null, null],
+    unsub: [], layouts: {}, sel: new Set(), fresh: new Set(), viewSeat: null, writing: false,
+    dragging: false, pendingRender: false, overlay: null, local: false, lastTurnKey: '',
+    newCfg: { mode: 'tekli', katlamali: true, handCount: 11, yanaCeza: true, islekCeza: true },
+  };
+
+  // ---------- yardımcılar ----------
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    if (attrs)
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === undefined || v === null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k === 'style') el.style.cssText = v;
+        else if (k === 'dataset') Object.assign(el.dataset, v);
+        else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+    for (const kid of kids.flat()) {
+      if (kid === null || kid === undefined || kid === false) continue;
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+  const mem = {};
+  const store = {
+    get(k) { try { const v = localStorage.getItem(k); return v === null ? mem[k] ?? null : v; } catch (e) { return mem[k] ?? null; } },
+    set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); } catch (e) {} },
+    getJ(k) { try { return JSON.parse(this.get(k)); } catch (e) { return null; } },
+    setJ(k, v) { this.set(k, JSON.stringify(v)); },
+  };
+  function rid(n = 10) {
+    const a = 'abcdefghijkmnpqrstuvwxyz23456789';
+    let s = '';
+    for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)];
+    return s;
+  }
+  let toastT = null;
+  function toast(msg, ms = 2600) {
+    document.querySelectorAll('.toast').forEach((t) => t.remove());
+    const t = h('div', { class: 'toast', text: msg });
+    document.body.append(t);
+    clearTimeout(toastT);
+    toastT = setTimeout(() => t.remove(), ms);
+  }
+  function confirmBox(msg, yes = 'Evet', no = 'Vazgeç') {
+    return new Promise((res) => {
+      const ov = h('div', { class: 'overlay' },
+        h('div', { class: 'sheet' },
+          h('p', { style: 'font-size:15px;line-height:1.5;margin:0', text: msg }),
+          h('div', { class: 'acts' },
+            h('button', { class: 'btn ghost', text: no, onclick: () => { ov.remove(); res(false); } }),
+            h('button', { class: 'btn', text: yes, onclick: () => { ov.remove(); res(true); } }))));
+      document.body.append(ov);
+    });
+  }
+  function promptBox(msg, def) {
+    return new Promise((res) => {
+      const inp = h('input', { type: 'text', value: def || '', maxlength: '16' });
+      const ov = h('div', { class: 'overlay' },
+        h('div', { class: 'sheet' },
+          h('p', { style: 'font-size:15px;margin:0 0 10px', text: msg }), inp,
+          h('div', { class: 'acts' },
+            h('button', { class: 'btn ghost', text: 'Vazgeç', onclick: () => { ov.remove(); res(null); } }),
+            h('button', { class: 'btn', text: 'Tamam', onclick: () => { ov.remove(); res(inp.value.trim()); } }))));
+      document.body.append(ov);
+      setTimeout(() => inp.focus(), 50);
+    });
+  }
+  function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+  function errText(e) {
+    const c = e && e.code;
+    if (c === 'invalid_argument') return 'Kaydedilemedi. Bu sayfada yazma iznin yok gibi görünüyor: sayfa sahibinin seni e-postayla "Düzenleyici" olarak eklemesi gerekiyor.';
+    if (c === 'quota_exceeded') return 'Kayıt alanı doldu. Eski masaları kapatıp tekrar dene.';
+    if (c === 'resource_exhausted') return 'Çok hızlı işlem yapıldı, biraz bekleyip tekrar dene.';
+    if (c === 'revoked' || c === 'not_granted') return 'Bağlantı kesildi. Sayfayı yeniden aç.';
+    return 'Bağlantı sorunu, tekrar dene.';
+  }
+
+  // ---------- yerel (çevrimdışı) depo ----------
+  function LocalDB() {
+    const docs = new Map();
+    const subs = new Set();
+    const notify = () => setTimeout(() => subs.forEach((f) => f()), 0);
+    const snapOf = (path) => {
+      const d = docs.get(path);
+      return { id: path.split('/').pop(), exists: !!d, data: () => (d ? JSON.parse(JSON.stringify(d)) : undefined), metadata: { fromCache: false, hasPendingWrites: false } };
+    };
+    function doc(path) {
+      return {
+        path, id: path.split('/').pop(),
+        get: async () => snapOf(path),
+        set: async (data) => { docs.set(path, JSON.parse(JSON.stringify(data))); notify(); },
+        update: async (data) => { docs.set(path, { ...(docs.get(path) || {}), ...JSON.parse(JSON.stringify(data)) }); notify(); },
+        delete: async () => { docs.delete(path); notify(); },
+        acquire: async () => ({ acquired: true }),
+        onSnapshot: (next) => { const f = () => next(snapOf(path)); subs.add(f); setTimeout(f, 0); return () => subs.delete(f); },
+      };
+    }
+    function collection(path) {
+      const depth = path.split('/').length + 1;
+      const qs = () => {
+        const arr = [...docs.keys()].filter((k) => k.startsWith(path + '/') && k.split('/').length === depth).map(snapOf);
+        return { docs: arr, size: arr.length, empty: !arr.length, metadata: { fromCache: false }, docChanges: () => [] };
+      };
+      const q = {
+        path, doc: (id) => doc(path + '/' + (id || rid())), orderBy: () => q, limit: () => q, where: () => q,
+        get: async () => qs(),
+        onSnapshot: (next) => { const f = () => next(qs()); subs.add(f); setTimeout(f, 0); return () => subs.delete(f); },
+      };
+      return q;
+    }
+    return { doc, collection };
+  }
+
+  // ---------- açılış ----------
+  async function boot() {
+    S.name = store.get('okey101:name') || '';
+    S.uid = store.get('okey101:uid');
+    if (!S.uid) { S.uid = 'l-' + rid(); store.set('okey101:uid', S.uid); }
+    sizeVars();
+    window.addEventListener('resize', () => { sizeVars(); render(); });
+    render();
+    if (STANDALONE) {
+      S.canWrite = true;
+      try {
+        S.db = MqttDB(window.OKEY_MQTT);
+        S.db.onStatus((st) => {
+          const prev = S.conn;
+          S.conn = st.synced ? (st.connected ? 'online' : 'reconnecting') : 'wait';
+          if (prev !== S.conn) {
+            if (S.conn === 'online' && !S.unsubTables) watchTables();
+            if (S.screen === 'home') render();
+            else renderConn();
+          }
+        });
+      } catch (e) { S.conn = 'none'; render(); }
+      return;
+    }
+    let cl = null;
+    for (let i = 0; i < 30 && !cl; i++) {
+      if (window.claude && typeof window.claude.use === 'function') cl = window.claude;
+      else await new Promise((r) => setTimeout(r, 100));
+    }
+    if (!cl) { S.conn = 'none'; render(); return; }
+    const [db, user] = await Promise.all([
+      cl.use('db').catch(() => null),
+      cl.use('user').catch(() => null),
+    ]);
+    S.user = user;
+    if (user) {
+      try { const id = await user.id(); if (id) S.uid = id; } catch (e) {}
+      try { S.canWrite = await user.can('data.write'); } catch (e) {}
+      try { S.isOwner = !!(await user.isOwner()); } catch (e) {}
+    }
+    if (db) {
+      S.db = db;
+      S.conn = 'online';
+      watchTables();
+    } else S.conn = 'none';
+    render();
+  }
+  function renderConn() {
+    let b = document.getElementById('connbar');
+    const bad = STANDALONE && !S.local && (S.conn === 'reconnecting' || (S.conn === 'wait' && S.screen !== 'home'));
+    if (!bad) { if (b) b.remove(); return; }
+    if (!b) { b = h('div', { id: 'connbar', class: 'connbar' }); document.body.append(b); }
+    b.textContent = S.conn === 'wait' ? 'Bağlanıyor…' : 'Bağlantı koptu, yeniden bağlanıyor…';
+  }
+  function sizeVars() {
+    const W = Math.min(window.innerWidth, 900);
+    const H = window.innerHeight;
+    let tw = Math.floor((W - 12) / COLS) - 3;
+    const land = window.innerWidth > window.innerHeight && H < 540;
+    tw = Math.min(tw, 54, Math.floor((H * (land ? 0.11 : 0.085)) / 1.38));
+    tw = Math.max(tw, 18);
+    const th = Math.round(tw * 1.38);
+    const mw = Math.max(15, Math.min(24, Math.round(tw * 0.8)));
+    const st = document.documentElement.style;
+    st.setProperty('--tw', tw + 'px');
+    st.setProperty('--th', th + 'px');
+    st.setProperty('--mw', mw + 'px');
+    st.setProperty('--mh', Math.round(mw * 1.38) + 'px');
+  }
+
+  // ---------- masa listesi ----------
+  function watchTables() {
+    if (S.unsubTables) S.unsubTables();
+    try {
+      S.unsubTables = S.db.collection('masalar').orderBy('created', 'desc').limit(30).onSnapshot(
+        (qs) => {
+          S.tables = qs.docs.map((d) => ({ id: d.id, ...d.data() }));
+          S.tablesLoaded = true;
+          const tl = document.getElementById('tlist');
+          if (S.screen === 'home' && tl) { tl.replaceChildren(); fillTableList(tl); }
+          else if (S.screen === 'home') render();
+        },
+        () => { S.tablesLoaded = true; if (S.screen === 'home') render(); });
+    } catch (e) {}
+  }
+  function cleanup() {
+    S.unsub.forEach((u) => { try { u(); } catch (e) {} });
+    S.unsub = [];
+    clearTimeout(S.loadTimer);
+  }
+  function goHome() {
+    cleanup();
+    S.screen = 'home'; S.code = null; S.table = null; S.tableRef = null; S.local = false;
+    S.sel.clear(); S.overlay = null;
+    render();
+  }
+  function activeDb() { return S.local ? S.localDb : S.db; }
+
+  async function createTable() {
+    if (!S.name) return toast('Önce adını yaz.');
+    if (!S.db) return toast('Online bağlantı yok.');
+    const code = rid(5).toUpperCase();
+    const T = { code, created: Date.now(), updated: Date.now(), host: S.uid, hostName: S.name, phase: 'lobby', settings: { ...S.newCfg }, v: 1 };
+    try {
+      await S.db.doc('masalar/' + code).set(T);
+    } catch (e) { return toast(errText(e), 5000); }
+    openTable(code);
+    setTimeout(() => claimSeat(0, S.name), 300);
+  }
+  function openTable(code, local) {
+    cleanup();
+    S.local = !!local;
+    S.code = code;
+    S.table = null;
+    S.screen = 'loading';
+    const db = activeDb();
+    S.tableRef = db.doc('masalar/' + code);
+    S.loadTimer = setTimeout(() => { if (!S.table) toast('Masa bilgisi gelmedi, bağlantını kontrol et.', 4000); }, 10000);
+    S.unsub.push(S.tableRef.onSnapshot((snap) => {
+      clearTimeout(S.loadTimer);
+      if (!snap.exists) {
+        if (!snap.metadata.fromCache) { toast('Masa kapatılmış.'); goHome(); }
+        return;
+      }
+      const d = E.clone(snap.data());
+      if (S.table && S.table.code === d.code && (d.v || 0) < (S.table.v || 0)) return;
+      const prev = S.table;
+      S.table = d;
+      S.server = d;
+      onTableChange(prev, d);
+    }, (e) => { toast(errText(e), 5000); }));
+    S.unsub.push(db.collection('masalar/' + code + '/koltuklar').onSnapshot((qs) => {
+      const seats = [null, null, null, null];
+      for (const d of qs.docs) { const i = +d.id; if (i >= 0 && i < 4 && d.data().uid) seats[i] = d.data(); }
+      S.seats = seats;
+      if (S.screen === 'lobby') render();
+    }, () => {}));
+    render();
+  }
+  function onTableChange(prev, G) {
+    if (G.phase === 'lobby') { S.screen = 'lobby'; render(); return; }
+    S.screen = 'game';
+    const ms = mySeats();
+    if (G.phase === 'playing' && ms.includes(G.turn)) {
+      if (ms.length > 1) S.viewSeat = G.turn;
+      const key = G.created + ':' + G.handNo + ':' + G.turn;
+      if (prev && prev.phase === 'playing' && (prev.turn !== G.turn || prev.handNo !== G.handNo) && S.lastTurnKey !== key && ms.length === 1) vibrate(60);
+      S.lastTurnKey = key;
+    }
+    if (prev && prev.phase !== G.phase && (G.phase === 'handEnd' || G.phase === 'gameOver')) S.overlay = null;
+    if (prev && prev.handNo !== G.handNo) { S.sel.clear(); S.fresh.clear(); }
+    if (S.dragging) { S.pendingRender = true; return; }
+    render();
+  }
+
+  // ---------- koltuklar ----------
+  async function claimSeat(i, name, force) {
+    const db = activeDb();
+    const ref = db.doc('masalar/' + S.code + '/koltuklar/' + i);
+    try {
+      const a = await ref.acquire({ holder: S.uid + ':' + i, ttlMs: 4000 });
+      if (!a.acquired) return toast('Bu koltuğa şu an biri oturuyor, tekrar dene.');
+      const snap = await ref.get();
+      const d = snap.exists ? snap.data() : null;
+      if (d && d.uid && d.uid !== S.uid && !force) return toast('Bu koltuk dolu.');
+      await ref.set({ uid: S.uid, name: name || S.name, at: Date.now() });
+    } catch (e) { toast(errText(e), 5000); }
+  }
+  async function leaveSeat(i) {
+    try { await activeDb().doc('masalar/' + S.code + '/koltuklar/' + i).delete(); } catch (e) { toast(errText(e), 5000); }
+  }
+  async function startGame() {
+    const ref = S.tableRef;
+    try {
+      const a = await ref.acquire({ holder: S.uid, ttlMs: 5000 });
+      if (!a.acquired) return toast('Oyun başlatılıyor…');
+      const snap = await ref.get();
+      if (!snap.exists) return;
+      const T = E.clone(snap.data());
+      if (T.phase !== 'lobby') return;
+      const qs = await activeDb().collection('masalar/' + S.code + '/koltuklar').get();
+      const players = [null, null, null, null];
+      for (const d of qs.docs) { const i = +d.id; const v = d.data(); if (i >= 0 && i < 4 && v.uid) players[i] = { uid: v.uid, name: v.name || 'Oyuncu ' + (i + 1) }; }
+      if (players.some((p) => !p)) return toast('4 koltuk da dolu olmalı.');
+      const G = E.newGame(T, players);
+      G.v = (T.v || 0) + 1;
+      G.updated = Date.now();
+      await ref.set(G);
+    } catch (e) { toast(errText(e), 5000); }
+  }
+  async function closeTable() {
+    if (!(await confirmBox('Masa ve puanlar silinsin mi?', 'Masayı kapat'))) return;
+    const db = activeDb();
+    try {
+      for (let i = 0; i < 4; i++) await db.doc('masalar/' + S.code + '/koltuklar/' + i).delete();
+      await db.doc('masalar/' + S.code).delete();
+    } catch (e) { return toast(errText(e), 5000); }
+    goHome();
+  }
+  function startLocal() {
+    S.localDb = S.localDb || LocalDB();
+    const code = 'DENEME';
+    const players = [S.name || 'Oyuncu 1', 'Oyuncu 2', 'Oyuncu 3', 'Oyuncu 4'].map((n) => ({ uid: S.uid, name: n }));
+    const G = E.newGame({ code, created: Date.now(), host: S.uid, hostName: S.name || 'Sen', settings: { ...S.newCfg }, v: 0 }, players);
+    G.local = true;
+    S.localDb.doc('masalar/' + code).set(G);
+    openTable(code, true);
+  }
+
+  // ---------- oyun yardımcıları ----------
+  function mySeats() {
+    const G = S.table;
+    if (!G || !G.players) return [];
+    return G.players.map((p, i) => (p && p.uid === S.uid ? i : -1)).filter((i) => i >= 0);
+  }
+  function viewSeat() {
+    const ms = mySeats();
+    if (!ms.length) return -1;
+    if (ms.includes(S.viewSeat)) return S.viewSeat;
+    return ms[0];
+  }
+  const nm = (s) => E.pname(S.table, s);
+  function layoutKey(seat) { return 'okey101:lay:' + S.code + ':' + S.table.created + ':' + S.table.handNo + ':' + (S.table.dealId || 0) + ':' + seat; }
+  function arrange(groups, rest, ok, compact) {
+    const L = new Array(SLOTS).fill(null);
+    const rows = [[], []];
+    const used = [0, 0];
+    const over = [];
+    const gs = groups.slice().sort((a, b) => b.length - a.length);
+    for (const g of gs) {
+      let placed = false;
+      for (let r = 0; r < 2 && !placed; r++) {
+        const need = used[r] === 0 ? g.length : used[r] + (compact ? 0 : 1) + g.length;
+        if (need <= COLS) { rows[r].push(g); used[r] = need; placed = true; }
+      }
+      if (!placed) over.push(...g);
+    }
+    if (over.length && !compact) {
+      const pairs = groups.every((g) => g.length === 2);
+      if (pairs) return arrange(groups, rest, ok, true);
+    }
+    for (let r = 0; r < 2; r++) {
+      let c = 0;
+      for (const g of rows[r]) {
+        if (c > 0 && !compact) c++;
+        g.forEach((id) => { L[r * COLS + c++] = id; });
+      }
+    }
+    const remain = E.sortTiles([...over, ...rest], ok);
+    // kalanlar: en çok boşluğu olan satırın sonuna, bir boşluk bırakarak
+    for (const id of remain) {
+      let k = -1;
+      for (let r = 0; r < 2 && k < 0; r++) {
+        let last = -1;
+        for (let c = 0; c < COLS; c++) if (L[r * COLS + c] !== null) last = c;
+        const startC = last < 0 ? 0 : last + 1;
+        if (startC < COLS) k = r * COLS + startC;
+      }
+      if (k < 0) k = L.indexOf(null);
+      L[k] = id;
+    }
+    return L;
+  }
+  function getLayout(seat) {
+    const G = S.table;
+    const key = layoutKey(seat);
+    let L = S.layouts[key] || store.getJ(key);
+    const hand = G.hands[seat];
+    const hs = new Set(hand);
+    if (!Array.isArray(L) || L.length !== SLOTS) {
+      const r = E.solveSeri(hand, G.okey);
+      L = arrangeWithGap(r.groups, r.rest, G.okey);
+      store.setJ(key, L);
+    } else {
+      const before = L.filter((x) => x !== null).length;
+      L = L.map((id) => (id !== null && hs.has(id) ? id : null));
+      const present = new Set(L.filter((x) => x !== null));
+      const missing = hand.filter((id) => !present.has(id));
+      if (missing.length || present.size !== before) setTimeout(() => store.setJ(key, S.layouts[key]), 0);
+      for (const id of missing) {
+        L[quietSlot(L)] = id;
+        S.fresh.add(id);
+      }
+    }
+    S.layouts[key] = L;
+    return L;
+  }
+  function arrangeWithGap(groups, rest, ok) {
+    // gruplar + bir boşluk + kalanlar (önce en boş satıra)
+    const L = arrange(groups, [], ok);
+    const remain = E.sortTiles(rest, ok);
+    const lastIn = (r) => { let last = -1; for (let c = 0; c < COLS; c++) if (L[r * COLS + c] !== null) last = c; return last; };
+    const order = [0, 1].sort((x, y) => lastIn(x) - lastIn(y));
+    const free = [];
+    for (const r of order) { const e = lastIn(r); for (let c = e < 0 ? 0 : e + 2; c < COLS; c++) free.push(r * COLS + c); }
+    let i = 0;
+    for (const id of remain) {
+      const k = i < free.length ? free[i++] : quietSlot(L);
+      L[k] = id;
+    }
+    return L;
+  }
+  // Yeni gelen taş için: bir grubun yanına yapışmayan, sağdan ilk boş yer
+  function quietSlot(L) {
+    for (let k = SLOTS - 1; k >= 0; k--) {
+      if (L[k] !== null) continue;
+      const c = k % COLS;
+      const leftFree = c === 0 || L[k - 1] === null;
+      const rightFree = c === COLS - 1 || L[k + 1] === null;
+      if (leftFree && rightFree) return k;
+    }
+    for (let k = SLOTS - 1; k >= 0; k--) if (L[k] === null) return k;
+    return -1;
+  }
+  function saveLayout(seat, L) {
+    const key = layoutKey(seat);
+    S.layouts[key] = L;
+    store.setJ(key, L);
+  }
+  function moveTile(seat, id, to) {
+    const L = getLayout(seat).slice();
+    const from = L.indexOf(id);
+    if (from < 0 || from === to) return;
+    L[from] = null;
+    if (L[to] === null) L[to] = id;
+    else {
+      const r = Math.floor(to / COLS), r0 = r * COLS, r1 = r0 + COLS;
+      let j = -1;
+      for (let k = to + 1; k < r1; k++) if (L[k] === null) { j = k; break; }
+      if (j >= 0) { for (let k = j; k > to; k--) L[k] = L[k - 1]; L[to] = id; }
+      else {
+        for (let k = to - 1; k >= r0; k--) if (L[k] === null) { j = k; break; }
+        if (j >= 0) { for (let k = j; k < to; k++) L[k] = L[k + 1]; L[to] = id; }
+        else { L[from] = L[to]; L[to] = id; }
+      }
+    }
+    saveLayout(seat, L);
+  }
+  function blocks(L, onlySel) {
+    const out = [];
+    for (let r = 0; r < 2; r++) {
+      let cur = [];
+      for (let c = 0; c < COLS; c++) {
+        const id = L[r * COLS + c];
+        if (id !== null && (!onlySel || S.sel.has(id))) cur.push(id);
+        else { if (cur.length) out.push(cur); cur = []; }
+      }
+      if (cur.length) out.push(cur);
+    }
+    return out;
+  }
+  function evalBlocks(bl, ok) {
+    let seri = 0, pairs = 0, bad = 0;
+    const seriG = [], pairG = [];
+    for (const b of bl) {
+      if (b.length >= 3) {
+        const m = E.analyzeMeld(b, ok);
+        if (m) { seri += E.meldValue(m); seriG.push(b); continue; }
+      }
+      if (b.length >= 2 && b.length % 2 === 0) {
+        const ps = [];
+        for (let i = 0; i < b.length; i += 2) ps.push([b[i], b[i + 1]]);
+        if (ps.every((p) => E.pairOf(p, ok))) { pairs += ps.length; pairG.push(...ps); continue; }
+      }
+      if (b.length >= 2) bad++;
+    }
+    return { seri, pairs, seriG, pairG, bad };
+  }
+
+  // ---------- eylemler ----------
+  async function commit(G2) {
+    G2.v = (S.table.v || 0) + 1;
+    G2.updated = Date.now();
+    S.table = G2;
+    render();
+    S.writing = true;
+    try { await S.tableRef.set(G2); }
+    catch (e) {
+      toast(errText(e), 5000);
+      if (S.server && S.table === G2) { S.table = S.server; render(); }
+    }
+    finally { S.writing = false; }
+  }
+  async function act(fn, ...args) {
+    if (S.writing) return null;
+    const seat = viewSeat();
+    if (seat < 0) return null;
+    const r = fn(S.table, seat, ...args);
+    if (!r.ok) { toast(r.err, 3200); return null; }
+    await commit(r.G);
+    return r;
+  }
+  function myTurn() {
+    const G = S.table;
+    return G && G.phase === 'playing' && G.turn === viewSeat();
+  }
+  async function doDraw() {
+    if (!myTurn()) return toast('Sıra sende değil.');
+    const r = await act(E.draw);
+    if (r) S.fresh = new Set([r.drawn]);
+  }
+  async function doTake() {
+    if (!myTurn()) return toast('Sıra sende değil.');
+    const G = S.table;
+    if (G.stage !== 'draw') return toast('Bu tur zaten taş aldın.');
+    const r = await act(E.takeSide);
+    if (r) {
+      S.fresh = new Set([r.drawn]);
+      if (r.G.side && r.G.side.mustOpen) toast('Bu taşla bu tur elini açmalısın. Açamazsan "Geri bırak"a bas.', 3800);
+    }
+  }
+  async function doDiscard(id) {
+    if (!myTurn()) return toast('Sıra sende değil.');
+    const G = S.table;
+    const seat = viewSeat();
+    if (G.stage !== 'play') return toast('Önce desteden ya da soldan taş al.');
+    const finishing = G.hands[seat].length === 1;
+    if (!finishing) {
+      if (E.isJoker(id, G.okey)) {
+        if (!(await confirmBox('Bu taş okey! Atarsan 101 ceza yazılır. Yine de atılsın mı?', 'At'))) return;
+      } else if (G.settings.islekCeza !== false && E.isIslek(G, id)) {
+        if (!(await confirmBox('Bu taş işlek (yerdeki bir pere eklenebiliyor). Atarsan 101 ceza yazılır. Yine de atılsın mı?', 'At'))) return;
+      }
+    }
+    const r = await act(E.discard, id);
+    if (r) { S.sel.delete(id); S.fresh.clear(); }
+  }
+  async function doOpen() {
+    const G = S.table;
+    const seat = viewSeat();
+    if (!myTurn()) return toast('Sıra sende değil.');
+    if (G.stage !== 'play') return toast('Önce taş almalısın.');
+    const L = getLayout(seat);
+    const useSel = S.sel.size > 0;
+    const ev = evalBlocks(blocks(L, useSel), G.okey);
+    const th = E.thresholds(G);
+    if (useSel && ev.bad) return toast('Seçtiğin taşlardan biri geçerli bir grup oluşturmuyor.');
+    let r = null;
+    if (ev.seri >= th.seri) r = await act(E.open, ev.seriG, 'seri');
+    else if (ev.pairs >= th.cift) r = await act(E.open, ev.pairG, 'cift');
+    else return toast('Açmak için seri en az ' + th.seri + ' ya da en az ' + th.cift + ' çift gerekir. Şu an: seri ' + ev.seri + ', çift ' + ev.pairs + '. Perleri aralarında boşluk bırakarak diz ya da "Seri diz"e bas.', 5200);
+    if (r) S.sel.clear();
+  }
+  async function doLay() {
+    const G = S.table;
+    const seat = viewSeat();
+    if (!myTurn()) return toast('Sıra sende değil.');
+    const L = getLayout(seat);
+    const useSel = S.sel.size > 0;
+    const ev = evalBlocks(blocks(L, useSel), G.okey);
+    const groups = G.opened[seat].type === 'cift' ? ev.pairG : ev.seriG;
+    if (!groups.length) return toast(G.opened[seat].type === 'cift' ? 'İndirilecek çift yok.' : 'İndirilecek per yok. Per oluşturan taşları yan yana diz.');
+    const r = await act(E.lay, groups);
+    if (r) S.sel.clear();
+  }
+  async function doAdd(meldId, ids) {
+    if (!myTurn()) return toast('Sıra sende değil.');
+    const G = S.table;
+    const seat = viewSeat();
+    if (!G.opened[seat]) return toast('İşlemek için önce elini açmalısın.');
+    if (!ids.length) return toast('Önce ıstakadan işlenecek taşı seç.');
+    const r = await act(E.addTo, meldId, ids);
+    if (r) {
+      ids.forEach((id) => S.sel.delete(id));
+      if (r.freed && r.freed.length) { S.fresh = new Set(r.freed); toast('Okeyi aldın!'); }
+    }
+  }
+  async function doReturn() {
+    const r = await act(E.returnSide);
+    if (r) toast('Taşı geri bıraktın, şimdi desteden çek.');
+  }
+  async function leaseThen(fn) {
+    try {
+      const a = await S.tableRef.acquire({ holder: S.uid, ttlMs: 4000 });
+      if (!a.acquired) return;
+      const snap = await S.tableRef.get();
+      if (!snap.exists) return;
+      const fresh = E.clone(snap.data());
+      const r = fn(fresh);
+      if (!r || !r.ok) return;
+      r.G.v = (fresh.v || 0) + 1;
+      r.G.updated = Date.now();
+      S.table = r.G;
+      render();
+      try { await S.tableRef.set(r.G); }
+      catch (e) { if (S.server) { S.table = S.server; render(); } throw e; }
+    } catch (e) { toast(errText(e), 5000); }
+  }
+  function doNextHand() {
+    const hn = S.table.handNo;
+    leaseThen((F) => (F.phase === 'handEnd' && F.handNo === hn ? E.nextHand(F) : null));
+  }
+  function doRestart() {
+    leaseThen((F) => (F.phase === 'gameOver' ? E.restart(F) : null));
+  }
+
+  // ---------- çizim ----------
+  function tileEl(id, ok, cls) {
+    const fake = E.isFake(id);
+    const joker = E.isJoker(id, ok);
+    const face = fake ? { c: ok.c, n: ok.n } : E.base(id);
+    const d = h('div', { class: 'tile c' + face.c + (cls ? ' ' + cls : '') }, h('span', { class: 'num', text: String(face.n) }));
+    if (joker) d.append(h('span', { class: 'badge star', text: '★' }));
+    if (fake) d.append(h('span', { class: 'badge clover', text: '♣' }));
+    d.dataset.tile = id;
+    return d;
+  }
+  function render() {
+    if (S.dragging) { S.pendingRender = true; return; }
+    S.pendingRender = false;
+    const app = document.getElementById('app');
+    const scrollKeep = app.querySelector('.tablearea') ? app.querySelector('.tablearea').scrollTop : 0;
+    const pageKeep = app.querySelector('.page') ? app.querySelector('.page').scrollTop : 0;
+    const ae = document.activeElement;
+    const keep = ae && ae.dataset && ae.dataset.keep ? { k: ae.dataset.keep, a: ae.selectionStart, b: ae.selectionEnd } : null;
+    app.replaceChildren();
+    if (S.screen === 'home') app.append(...renderHome());
+    else if (S.screen === 'loading') app.append(header(true), h('div', { class: 'page' }, h('p', { class: 'empty', text: 'Masa yükleniyor…' })));
+    else if (S.screen === 'lobby') app.append(...renderLobby());
+    else if (S.screen === 'game') app.append(renderGame());
+    const ta = app.querySelector('.tablearea');
+    if (ta) ta.scrollTop = scrollKeep;
+    const pg = app.querySelector('.page');
+    if (pg) pg.scrollTop = pageKeep;
+    if (keep) {
+      const el = app.querySelector('[data-keep="' + keep.k + '"]');
+      if (el) { el.focus(); try { el.setSelectionRange(keep.a, keep.b); } catch (e) {} }
+    }
+    renderOverlay();
+    renderConn();
+  }
+  function header(back) {
+    return h('claude-header', null,
+      back ? h('button', { class: 'btn ghost sm', text: '‹', onclick: goHome, 'aria-label': 'Geri' }) : null,
+      h('div', { class: 'brand' },
+        h('span', { class: 'logo' }, tileEl(0, { c: 0, n: 1 })),
+        '101 Okey'));
+  }
+  function seg(opts, val, onPick) {
+    return h('div', { class: 'seg' }, opts.map(([v, l]) => h('button', { class: v === val ? 'on' : '', text: l, onclick: () => onPick(v) })));
+  }
+  function renderHome() {
+    const cfg = S.newCfg;
+    const nameIn = h('input', { type: 'text', value: S.name, placeholder: 'Adın', maxlength: '16', dataset: { keep: 'name' }, oninput: (e) => { S.name = e.target.value.trim(); store.set('okey101:name', S.name); } });
+    const connLine = h('div', { class: 'note', style: 'margin-top:4px' },
+      h('span', { class: 'status-dot' + (S.conn === 'online' ? ' on' : '') }),
+      S.conn === 'wait' ? 'Bağlanıyor…' : S.conn === 'online' ? 'Online masalar hazır' : S.conn === 'reconnecting' ? 'Bağlantı koptu, yeniden bağlanıyor…' : 'Online bağlantı yok — sadece bu telefonda deneme oyunu oynanabilir.');
+    const out = [header(false)];
+    const page = h('div', { class: 'page' });
+    page.append(
+      h('h2', { text: 'Sen' }),
+      h('div', { class: 'card' }, h('div', { class: 'field', style: 'margin:0' }, h('label', { text: 'Masada görünecek adın' }), nameIn), connLine));
+    if (S.conn === 'online' && S.canWrite === false)
+      page.append(h('div', { class: 'warn', text: 'Bu sayfayı sadece görüntüleyebiliyorsun. Masaya oturmak için sayfayı paylaşan arkadaşının seni e-postanla "Düzenleyici" olarak eklemesi gerekiyor.' }));
+    if (S.conn === 'online') {
+      page.append(h('h2', { text: 'Masalar' }));
+      const list = h('div', { class: 'tlist', id: 'tlist' });
+      fillTableList(list);
+      page.append(list);
+    }
+    page.append(h('h2', { text: 'Yeni masa' }));
+    const card = h('div', { class: 'card' },
+      h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Oyun türü' }),
+        seg([['tekli', 'Tekli'], ['esli', 'Eşli (2’ye 2)']], cfg.mode, (v) => { cfg.mode = v; render(); })),
+      h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Kaç el oynanacak' }),
+        h('select', { onchange: (e) => { cfg.handCount = +e.target.value; } },
+          [5, 7, 9, 11, 0].map((n) => h('option', { value: String(n), selected: cfg.handCount === n, text: n ? n + ' el' : 'Sınırsız' })))),
+      h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.katlamali, onchange: (e) => { cfg.katlamali = e.target.checked; } }), 'Katlamalı (her açılış öncekinden en az 1 fazla olmalı)'),
+      h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.yanaCeza, onchange: (e) => { cfg.yanaCeza = e.target.checked; } }), 'Yana el açtırma cezası (taş değeri × seri 10, çift 20)'),
+      h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.islekCeza, onchange: (e) => { cfg.islekCeza = e.target.checked; } }), 'İşlek taş atma cezası (101)'),
+      h('div', { class: 'note', style: 'margin:6px 0 12px', text: 'Açılış: en az 101 ya da en az 5 çift. Okey atma 101 ceza. Açmayan 202, çiftten açanın kalanı ×2, okeyle ya da çiftten bitince cezalar ×2.' }),
+      h('button', { class: 'btn wide', text: 'Masayı aç', disabled: S.conn !== 'online', onclick: createTable }),
+      h('button', { class: 'btn ghost wide', style: 'margin-top:8px', text: 'Tek başına dene (4 koltuk sende)', onclick: startLocal }));
+    page.append(card);
+    if (STANDALONE) {
+      const link = location.origin + location.pathname;
+      page.append(h('h2', { text: 'Arkadaşlarını çağır' }),
+        h('div', { class: 'card note' },
+          'Bu sayfanın linkini arkadaşlarına gönder. Hesap ya da davet gerekmez: linke girip adını yazan masaya oturabilir.',
+          h('div', { class: 'linkbox', text: link }),
+          h('div', { class: 'row', style: 'margin-top:8px' },
+            navigator.share ? h('button', { class: 'btn grow', text: 'Linki gönder', onclick: () => { navigator.share({ title: '101 Okey', text: 'Gel 101 oynayalım!', url: link }).catch(() => {}); } }) : null,
+            h('button', { class: 'btn ghost grow', text: 'Linki kopyala', onclick: () => { try { navigator.clipboard.writeText(link).then(() => toast('Link kopyalandı.'), () => toast('Kopyalanamadı, linki elle seç.')); } catch (e) { toast('Kopyalanamadı, linki elle seç.'); } } })),
+          h('p', { style: 'margin:10px 0 0' }, h('b', { text: 'Uygulama gibi açmak için: ' }),
+            'iPhone’da Safari’de Paylaş → Ana Ekrana Ekle; Android’de Chrome’da ⋮ → Ana ekrana ekle / Uygulamayı yükle.')));
+    } else {
+    page.append(h('h2', { text: 'Arkadaşlarını çağır' }),
+      h('div', { class: 'card note' },
+        'Arkadaşlarının oynayabilmesi için Claude hesaplarıyla giriş yapmaları ve bu sayfaya erişimleri olması gerekir. Sayfanın sahibi üstteki ', h('b', { text: 'Paylaş' }),
+        ' düğmesinden her arkadaşının e-postasını ', h('b', { text: 'Düzenleyici' }), ' olarak ekler; onlar da sayfayı açıp masaya katılır.'));
+    }
+    out.push(page);
+    return out;
+  }
+  function fillTableList(list) {
+    const now = Date.now();
+    const ts = S.tables.filter((t) => t.code && (now - (t.updated || t.created || 0) < 4 * 864e5 || (t.players || []).some((p) => p && p.uid === S.uid)));
+    if (!S.tablesLoaded) list.append(h('div', { class: 'empty', text: 'Masalar yükleniyor…' }));
+    else if (!ts.length) list.append(h('div', { class: 'empty', text: 'Açık masa yok. Aşağıdan yeni masa aç, arkadaşların buradan katılsın.' }));
+    for (const t of ts) {
+      const st = t.settings || {};
+      const mine = (t.players || []).some((p) => p && p.uid === S.uid);
+      const phase = t.phase === 'lobby' ? 'Oyuncu bekleniyor' : t.phase === 'gameOver' ? 'Oyun bitti' : 'Oyunda · ' + (t.handNo || 1) + '. el';
+      list.append(h('div', { class: 't' },
+        h('div', { class: 'grow' },
+          h('div', { class: 'nm', text: (t.hostName || 'Biri') + ' masası' }),
+          h('div', { class: 'sub', text: (st.mode === 'esli' ? 'Eşli' : 'Tekli') + (st.katlamali ? ' · Katlamalı' : '') + ' · ' + (st.handCount ? st.handCount + ' el' : 'Sınırsız') + ' · ' + phase })),
+        h('button', { class: 'btn sm', text: mine ? 'Devam' : t.phase === 'lobby' ? 'Katıl' : 'İzle', onclick: () => { if (!S.name && t.phase === 'lobby') return toast('Önce adını yaz.'); openTable(t.code); } })));
+    }
+
+  }
+  function renderLobby() {
+    const T = S.table;
+    const st = T.settings || {};
+    const out = [header(true)];
+    const page = h('div', { class: 'page' });
+    const seated = S.seats.map((s, i) => (s && s.uid === S.uid ? i : -1)).filter((i) => i >= 0);
+    const full = S.seats.every(Boolean);
+    const pos = ['s-bottom', 's-right', 's-top', 's-left'];
+    const seatsEl = h('div', { class: 'seats' }, h('div', { class: 'tablemid', text: full ? 'Masa dolu!' : 'Boş koltuğa dokunup otur' }));
+    for (let i = 0; i < 4; i++) {
+      const s = S.seats[i];
+      const me = s && s.uid === S.uid;
+      const el = h('div', { class: 'seat ' + pos[i] + (s ? ' full' : '') + (me ? ' me' : ''), onclick: () => seatTap(i) },
+        st.mode === 'esli' ? h('span', { class: 'team ' + (i % 2 ? 'teamB' : 'teamA'), text: i % 2 ? 'TAKIM B' : 'TAKIM A' }) : null,
+        h('div', { class: 'sn', text: s ? s.name : 'Boş' }),
+        h('div', { class: 'ss', text: me ? 'Sen · kalkmak için dokun' : s ? 'Koltuk ' + (i + 1) : 'Otur' }));
+      seatsEl.append(el);
+    }
+    page.append(...[
+      h('h2', { text: (T.hostName || 'Biri') + ' masası' }),
+      h('div', { class: 'chips' },
+        h('span', { class: 'chip', text: st.mode === 'esli' ? 'Eşli' : 'Tekli' }),
+        st.katlamali ? h('span', { class: 'chip', text: 'Katlamalı' }) : null,
+        h('span', { class: 'chip', text: st.handCount ? st.handCount + ' el' : 'Sınırsız el' }),
+        st.yanaCeza ? h('span', { class: 'chip', text: 'Yana el açtırma ×10/×20' }) : null,
+        st.islekCeza ? h('span', { class: 'chip', text: 'İşlek 101' }) : null),
+      seatsEl,
+      st.mode === 'esli' ? h('p', { class: 'note', text: 'Karşılıklı oturanlar eş olur (A: alt-üst, B: sol-sağ).' }) : null,
+      seated.length > 0 && full ? h('button', { class: 'btn wide', text: 'Oyunu başlat', onclick: startGame }) : null,
+      seated.length > 0 && !full ? h('p', { class: 'note', text: 'Arkadaşların bu sayfayı açıp ana sayfadaki masa listesinden bu masaya girince oturabilir. Denemek istersen boş koltuklara kendin de oturabilirsin.' }) : null,
+      !seated.length ? h('p', { class: 'note', text: 'Oynamak için boş bir koltuğa dokun.' }) : null,
+      T.host === S.uid ? h('button', { class: 'btn ghost wide', style: 'margin-top:18px', text: 'Masayı kapat', onclick: closeTable }) : null].filter(Boolean));
+    out.push(page);
+    return out;
+  }
+  async function seatTap(i) {
+    const s = S.seats[i];
+    if (s && s.uid === S.uid) return leaveSeat(i);
+    if (s) {
+      if (await confirmBox('Bu koltukta "' + s.name + '" oturuyor. Bu sen misin? (Telefon ya da tarayıcı değiştirdiysen koltuğunu geri alabilirsin.)', 'Evet, benim', 'Hayır')) claimSeat(i, s.name, true);
+      return;
+    }
+    const already = S.seats.some((x) => x && x.uid === S.uid);
+    if (!already) {
+      if (!S.name) { const n = await promptBox('Masada görünecek adın:', ''); if (!n) return; S.name = n; store.set('okey101:name', n); }
+      return claimSeat(i, S.name);
+    }
+    const n = await promptBox('Bu koltuğa da sen oturacaksın (aynı telefondan ikinci oyuncu ya da deneme için). Bu koltuğun adı:', 'Misafir ' + (i + 1));
+    if (n) claimSeat(i, n);
+  }
+
+  function renderGame() {
+    const G = S.table;
+    const ok = G.okey;
+    const seat = viewSeat();
+    const me = seat < 0 ? 0 : seat;
+    const ms = mySeats();
+    const esli = G.settings.mode === 'esli';
+    const root = h('div', { class: 'game' });
+    const th = E.thresholds(G);
+    const tot = E.totals(G);
+    // üst çubuk
+    root.append(h('div', { class: 'topbar' },
+      h('button', { class: 'ib', text: '☰', 'aria-label': 'Menü', onclick: () => { S.overlay = 'menu'; renderOverlay(); } }),
+      h('span', { class: 'info' }, 'El ', h('b', { text: G.handNo + (G.settings.handCount ? '/' + G.settings.handCount : '') })),
+      h('span', { class: 'info', title: 'Gösterge ve okey' }, G.indicator !== undefined ? tileEl(G.indicator, ok, 'tiny') : null, '→', tileEl(ok.c * 13 + ok.n - 1, ok, 'tiny'), h('span', { class: 'okl', text: 'okey' })),
+      h('span', { class: 'sp' }),
+      ms.length > 1 ? h('button', { class: 'ib', text: '⇄ ' + nm(me).slice(0, 9), onclick: () => { const i = ms.indexOf(me); S.viewSeat = ms[(i + 1) % ms.length]; S.sel.clear(); render(); } }) : null,
+      h('button', { class: 'ib', text: 'Puan', onclick: () => { S.overlay = 'scores'; renderOverlay(); } })));
+    // rakipler
+    const left = (me + 3) % 4, top = (me + 2) % 4, right = (me + 1) % 4;
+    const oppEl = (s, label) => {
+      const op = G.opened[s];
+      const pile = G.discards[s];
+      const team = esli ? (E.teamOf(s) === E.teamOf(me) ? 'Eşin' : 'Rakip') : '';
+      return h('div', { class: 'opp' + (G.phase === 'playing' && G.turn === s ? ' turn' : '') },
+        h('div', { class: 'oi' },
+          h('div', { class: 'pos', text: label + (team ? ' · ' + team : '') }),
+          h('div', { class: 'on', text: nm(s) }),
+          h('div', { class: 'os' }, (G.hands[s] || []).length + ' taş · ',
+            op ? h('span', { class: 'op', text: op.type === 'cift' ? op.value + ' çift' : 'Açtı ' + op.value }) : 'Açmadı',
+            ' · ' + tot[s])),
+        s !== left && pile.length ? tileEl(pile[pile.length - 1], ok, 'mini') : null);
+    };
+    root.append(h('div', { class: 'opps' }, oppEl(left, 'Sol'), oppEl(top, 'Karşı'), oppEl(right, 'Sağ')));
+    if (!store.get('okey101:tip1') && window.innerHeight > window.innerWidth)
+      root.append(h('div', { class: 'tip' }, h('span', { style: 'flex:1', text: 'İpucu: telefonu yan çevirirsen taşlar büyür. Taşları sürükleyip diz, aralarına boşluk bırakarak grupla.' }),
+        h('button', { text: '✕', onclick: () => { store.set('okey101:tip1', '1'); render(); } })));
+    // masa (perler)
+    const L = seat >= 0 ? getLayout(seat) : null;
+    if (L) for (const id of [...S.sel]) if (!L.includes(id)) S.sel.delete(id);
+    const selIds = L ? L.filter((id) => id !== null && S.sel.has(id)) : [];
+    const canAddTo = (m) => seat >= 0 && G.opened[seat] && selIds.length && m.type !== 'pair' && !!E.addMany(m, selIds, ok);
+    const area = h('div', { class: 'tablearea' });
+    if (!G.melds.length) area.append(h('div', { class: 'empty', text: 'Henüz açan yok. Açmak için seri en az ' + th.seri + ' ya da en az ' + th.cift + ' çift.' }));
+    for (let k = 0; k < 4; k++) {
+      const s = (me + k) % 4;
+      const mine = G.melds.filter((m) => m.owner === s);
+      if (!mine.length) continue;
+      const op = G.opened[s];
+      const row = h('div', { class: 'mrow' });
+      for (const m of mine) {
+        const el = h('div', { class: 'meld' + (canAddTo(m) ? ' can' : ''), dataset: { meld: m.id }, onclick: () => { if (selIds.length) doAdd(m.id, selIds); else if (myTurn() && G.opened[seat]) toast('İşlemek için önce ıstakadan taş seç, sonra bu pere dokun.'); } },
+          m.tiles.map((id) => tileEl(id, ok, 'mini')));
+        row.append(el);
+      }
+      area.append(h('div', { class: 'owner' }, h('div', { class: 'ol', text: (s === me ? 'Sen' : nm(s)) + (op ? (op.type === 'cift' ? ' · ' + op.value + ' çiftle açtı' : ' · ' + op.value + ' ile açtı') : '') }), row));
+    }
+    root.append(area);
+    // orta şerit
+    const turnMine = myTurn();
+    const lp = G.discards[left];
+    const lTop = lp.length ? lp[lp.length - 1] : null;
+    const canTake = turnMine && G.stage === 'draw' && lTop !== null && !G.noSide && !E.isJoker(lTop, ok);
+    const canDraw = turnMine && G.stage === 'draw' && G.deck.length > 0;
+    const myPile = G.discards[me];
+    let status;
+    if (G.phase !== 'playing') status = h('div', null, G.phase === 'gameOver' ? 'Oyun bitti.' : 'El bitti.');
+    else if (seat < 0) status = h('div', null, 'İzliyorsun · Sıra: ', h('b', { text: nm(G.turn) }));
+    else if (turnMine) {
+      let t;
+      if (G.stage === 'draw') t = 'Desteden çek ya da soldaki taşı al.';
+      else if (G.side && G.side.mustOpen && !G.opened[seat]) t = 'Soldan aldığın taşla elini aç.';
+      else if (G.hands[seat].length === 1) t = 'Son taşını at ve bitir!';
+      else t = 'Bir taş at' + (G.opened[seat] ? ', istersen önce işle/indir.' : (G.stage === 'play' ? ' ya da elini aç.' : '.'));
+      status = h('div', null, h('b', { text: 'Sıra sende' }), ' · ' + t);
+    } else status = h('div', null, 'Sıra: ', h('b', { text: nm(G.turn) }));
+    const lastLog = (G.log || []).slice(-1)[0];
+    const ctl = h('div', { class: 'ctl' });
+    root.append(ctl);
+    ctl.append(h('div', { class: 'mid' },
+      h('div', { class: 'pile' + (canTake ? ' act' : ''), onclick: () => (canTake ? doTake() : null) },
+        lTop !== null ? tileEl(lTop, ok) : h('div', { class: 'ph' }), h('span', { class: 'cap', text: canTake ? 'Al' : 'Sol' })),
+      h('div', { class: 'pile' + (canDraw ? ' act' : ''), onclick: () => (canDraw ? doDraw() : null) },
+        h('div', { class: 'deckwrap' }, h('div', { class: 'tile back' }), h('span', { class: 'cnt', text: String(G.deck.length) })),
+        h('span', { class: 'cap', text: canDraw ? 'Çek' : 'Deste' })),
+      h('div', { class: 'status' }, status, lastLog ? h('div', { class: 'log', text: lastLog.s }) : null),
+      h('div', { class: 'pile' + (turnMine && G.stage === 'play' ? ' act' : ''), dataset: { drop: 'discard' }, onclick: () => { if (turnMine && G.stage === 'play') { if (selIds.length === 1) doDiscard(selIds[0]); else toast('Atmak için bir taşı seç ya da buraya sürükle.'); } } },
+        myPile.length ? tileEl(myPile[myPile.length - 1], ok) : h('div', { class: 'ph' }), h('span', { class: 'cap', text: turnMine && G.stage === 'play' ? 'At' : 'Attığın' }))));
+    if (seat < 0) {
+      root.append(h('div', { class: 'spect' },
+        h('div', { text: 'İzliyorsun. Bu masada oyuncuysan (telefon ya da tarayıcı değiştirdiysen) adına dokunup koltuğunu geri al:' }),
+        h('div', { class: 'row', style: 'justify-content:center;flex-wrap:wrap;margin-top:8px' },
+          G.players.map((p, i) => h('button', { class: 'btn ghost sm', text: p.name, onclick: () => reclaim(i) })))));
+      return root;
+    }
+    // sayaç + düğmeler
+    const ev = evalBlocks(blocks(L, S.sel.size > 0), ok);
+    const op = G.opened[seat];
+    let cnt;
+    if (!op) cnt = h('div', { class: 'cnt' },
+      'Seri ', h('b', { class: ev.seri >= th.seri ? 'okk' : '', text: String(ev.seri) }), '/' + th.seri,
+      h('br'), 'Çift ', h('b', { class: ev.pairs >= th.cift ? 'okk' : '', text: String(ev.pairs) }), '/' + th.cift);
+    else cnt = h('div', { class: 'cnt' }, op.type === 'cift' ? op.value + ' çiftle açtın' : op.value + ' ile açtın', h('br'),
+      'İndirilebilir: ', h('b', { text: op.type === 'cift' ? ev.pairs + ' çift' : String(ev.seri) }));
+    const playStage = turnMine && G.stage === 'play';
+    const bar = h('div', { class: 'bar' }, cnt,
+      h('button', { class: 'btn ghost', text: 'Seri diz', onclick: () => { const r = E.solveSeri(G.hands[seat], ok); saveLayout(seat, arrangeWithGap(r.groups, r.rest, ok)); S.sel.clear(); render(); toast(r.value ? 'Bulunan seri toplamı: ' + r.value : 'Per bulunamadı.'); } }),
+      h('button', { class: 'btn ghost', text: 'Çift diz', onclick: () => { const r = E.solvePairs(G.hands[seat], ok); saveLayout(seat, arrangeWithGap(r.groups, r.rest, ok)); S.sel.clear(); render(); toast(r.count + ' çift bulundu.'); } }),
+      playStage && G.side && G.side.mustOpen && !op ? h('button', { class: 'btn ghost', text: 'Geri bırak', onclick: doReturn }) : null,
+      playStage && !op ? h('button', { class: 'btn', text: 'Aç', onclick: doOpen }) : null,
+      playStage && op ? h('button', { class: 'btn', text: 'İndir', onclick: doLay }) : null,
+      playStage ? h('button', { class: 'btn', text: 'At', onclick: () => (selIds.length === 1 ? doDiscard(selIds[0]) : toast('Atmak için tek bir taş seç.')) }) : null);
+    ctl.append(bar);
+    // ıstaka
+    const rack = h('div', { class: 'rack' });
+    for (let r = 0; r < 2; r++) {
+      const row = h('div', { class: 'rrow' });
+      for (let c = 0; c < COLS; c++) {
+        const k = r * COLS + c;
+        const id = L[k];
+        const slot = h('div', { class: 'slot', dataset: { slot: k } });
+        if (id !== null) {
+          const t = tileEl(id, ok, (S.sel.has(id) ? 'sel ' : '') + (S.fresh.has(id) ? 'fresh' : ''));
+          bindTile(t, id, seat);
+          slot.append(t);
+        } else {
+          slot.addEventListener('click', () => {
+            if (S.sel.size === 1) { const [sid] = [...S.sel]; moveTile(seat, sid, k); S.sel.clear(); render(); }
+          });
+        }
+        row.append(slot);
+      }
+      rack.append(row);
+    }
+    root.append(rack);
+    return root;
+  }
+
+  async function reclaim(i) {
+    const G = S.table;
+    if (!(await confirmBox('"' + G.players[i].name + '" sen misin? Bu koltuğun taşları bu telefonda açılacak.', 'Evet, benim', 'Hayır'))) return;
+    const G2 = E.clone(G);
+    G2.players[i] = { ...G2.players[i], uid: S.uid };
+    S.viewSeat = i;
+    S.overlay = null;
+    await commit(G2);
+  }
+
+  // ---------- sürükle-bırak ----------
+  function bindTile(el, id, seat) {
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', (ev) => {
+      if (ev.button > 0) return;
+      ev.preventDefault();
+      const st = { x0: ev.clientX, y0: ev.clientY, drag: false, ghost: null, over: null };
+      try { el.setPointerCapture(ev.pointerId); } catch (e) {}
+      const targetAt = (x, y) => {
+        const t = document.elementFromPoint(x, y);
+        return t ? t.closest('[data-slot],[data-drop],[data-meld]') : null;
+      };
+      const move = (e) => {
+        const dx = e.clientX - st.x0, dy = e.clientY - st.y0;
+        if (!st.drag && Math.hypot(dx, dy) > 7) {
+          st.drag = true;
+          S.dragging = true;
+          st.ghost = el.cloneNode(true);
+          st.ghost.classList.remove('sel');
+          st.ghost.classList.add('ghost');
+          document.body.append(st.ghost);
+          el.classList.add('dragsrc');
+        }
+        if (st.drag) {
+          const r = el.getBoundingClientRect();
+          st.ghost.style.left = e.clientX - r.width / 2 + 'px';
+          st.ghost.style.top = e.clientY - r.height * 0.9 + 'px';
+          const tg = targetAt(e.clientX, e.clientY);
+          if (tg !== st.over) {
+            if (st.over) st.over.classList.remove('over');
+            st.over = tg;
+            if (tg) tg.classList.add('over');
+          }
+        }
+      };
+      const end = (e, cancelled) => {
+        el.removeEventListener('pointermove', move);
+        el.removeEventListener('pointerup', up);
+        el.removeEventListener('pointercancel', cancel);
+        if (st.over) st.over.classList.remove('over');
+        if (st.drag) {
+          st.ghost.remove();
+          el.classList.remove('dragsrc');
+          S.dragging = false;
+          if (!cancelled) {
+            const tg = targetAt(e.clientX, e.clientY);
+            if (tg && tg.dataset.slot !== undefined) { moveTile(seat, id, +tg.dataset.slot); S.sel.delete(id); render(); return; }
+            if (tg && tg.dataset.drop === 'discard') { render(); doDiscard(id); return; }
+            if (tg && tg.dataset.meld !== undefined) {
+              const ids = S.sel.has(id) ? [...S.sel] : [id];
+              render();
+              doAdd(+tg.dataset.meld, ids);
+              return;
+            }
+          }
+          render();
+        } else if (!cancelled) {
+          if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id);
+          S.fresh.delete(id);
+          render();
+        }
+      };
+      const up = (e) => end(e, false);
+      const cancel = (e) => end(e, true);
+      el.addEventListener('pointermove', move);
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', cancel);
+    });
+  }
+
+  // ---------- katmanlar ----------
+  function renderOverlay() {
+    document.querySelectorAll('.overlay.main').forEach((o) => o.remove());
+    const G = S.table;
+    if (S.screen !== 'game' || !G) return;
+    let sheet = null;
+    const close = () => { S.overlay = null; renderOverlay(); };
+    if ((G.phase === 'handEnd' || G.phase === 'gameOver') && S.overlay !== 'hide' && !['menu', 'scores', 'rules'].includes(S.overlay)) sheet = G.phase === 'handEnd' ? handEndSheet() : gameOverSheet();
+    else if (S.overlay === 'menu') sheet = h('div', { class: 'sheet menu' },
+      h('h3', { text: 'Menü' }),
+      h('button', { class: 'btn ghost', text: 'Puan tablosu', onclick: () => { S.overlay = 'scores'; renderOverlay(); } }),
+      h('button', { class: 'btn ghost', text: 'Bu masanın kuralları', onclick: () => { S.overlay = 'rules'; renderOverlay(); } }),
+      (G.phase === 'handEnd' || G.phase === 'gameOver') ? h('button', { class: 'btn ghost', text: 'El sonucunu göster', onclick: () => { S.overlay = null; renderOverlay(); } }) : null,
+      h('button', { class: 'btn ghost', text: 'Ana sayfaya dön', onclick: goHome }),
+      (G.host === S.uid && !G.local) ? h('button', { class: 'btn red', text: 'Masayı kapat', onclick: closeTable }) : null,
+      h('button', { class: 'btn', text: 'Kapat', onclick: () => { S.overlay = (G.phase === 'playing' ? null : 'hide'); renderOverlay(); } }));
+    else if (S.overlay === 'scores') sheet = scoresSheet(() => { S.overlay = G.phase === 'playing' ? null : null; renderOverlay(); });
+    else if (S.overlay === 'rules') sheet = rulesSheet(close);
+    if (!sheet) return;
+    const ov = h('div', { class: 'overlay main' }, sheet);
+    ov.addEventListener('click', (e) => { if (e.target === ov && G.phase === 'playing') close(); });
+    document.body.append(ov);
+  }
+  function scoreCell(v) {
+    return h('td', { class: v < 0 ? 'neg' : v > 0 ? 'pos' : '', text: String(v) });
+  }
+  function scoresSheet(close) {
+    const G = S.table;
+    const esli = G.settings.mode === 'esli';
+    const tb = h('table', { class: 'sc' });
+    tb.append(h('tr', null, h('th', { text: 'El' }), [0, 1, 2, 3].map((s) => h('th', { text: nm(s) })),
+      esli ? [h('th', { text: 'A' }), h('th', { text: 'B' })] : null));
+    for (const r of G.rows || []) {
+      tb.append(h('tr', null, h('td', { text: String(r.hand) }), r.pts.map(scoreCell),
+        esli ? [scoreCell(r.pts[0] + r.pts[2]), scoreCell(r.pts[1] + r.pts[3])] : null));
+    }
+    if (G.phase === 'playing' && G.handPen.some((x) => x))
+      tb.append(h('tr', null, h('td', { text: 'Bu el ceza' }), G.handPen.map(scoreCell), esli ? [scoreCell(G.handPen[0] + G.handPen[2]), scoreCell(G.handPen[1] + G.handPen[3])] : null));
+    const t = E.totals(G);
+    tb.append(h('tr', { class: 'tot' }, h('td', { text: 'Toplam' }), t.map(scoreCell), esli ? [scoreCell(t[0] + t[2]), scoreCell(t[1] + t[3])] : null));
+    return h('div', { class: 'sheet' }, h('h3', { text: 'Puan tablosu' }),
+      h('p', { class: 'note', style: 'margin-top:0', text: 'En düşük puan kazanır. Eksi puan iyidir.' + (esli ? ' A: ' + nm(0) + ' + ' + nm(2) + ', B: ' + nm(1) + ' + ' + nm(3) + '.' : '') }),
+      tb, h('div', { class: 'acts' }, h('button', { class: 'btn', text: 'Kapat', onclick: close })));
+  }
+  function handEndSheet() {
+    const G = S.table;
+    const R = G.result;
+    const ok = G.okey;
+    const title = R.kind === 'deste' ? 'Deste bitti' : nm(R.finisher) + (R.kind === 'elden' ? ' elden bitirdi!' : ' eli bitirdi!') + (R.okeyFinish ? ' (okeyle)' : '');
+    const list = h('div', { class: 'res' });
+    for (let s = 0; s < 4; s++) {
+      const notes = [...R.notes[s], ...R.penNotes[s]];
+      list.append(h('div', { class: 'rp' },
+        h('div', { class: 'grow' },
+          h('div', { class: 'rn', text: nm(s) }),
+          h('div', { class: 'rd', text: notes.join(' · ') || '—' }),
+          R.hands[s].length && R.hands[s].length <= 22 ? h('div', { class: 'rt' }, E.sortTiles(R.hands[s], ok).map((id) => tileEl(id, ok, 'tiny'))) : null),
+        h('div', { class: 'rv ' + (R.pts[s] < 0 ? 'neg' : R.pts[s] > 0 ? 'pos' : ''), text: (R.pts[s] > 0 ? '+' : '') + R.pts[s] })));
+    }
+    const seated = mySeats().length > 0;
+    const last = E.isLastHand(G);
+    return h('div', { class: 'sheet' }, h('h3', { text: title }), list,
+      h('div', { class: 'acts' },
+        h('button', { class: 'btn ghost', text: '☰', 'aria-label': 'Menü', style: 'flex:0 0 auto', onclick: () => { S.overlay = 'menu'; renderOverlay(); } }),
+        h('button', { class: 'btn ghost', text: 'Puanlar', onclick: () => { S.overlay = 'scores'; renderOverlay(); } }),
+        seated ? h('button', { class: 'btn', text: last ? 'Sonuçlar' : 'Sonraki el', onclick: doNextHand })
+          : h('button', { class: 'btn', text: 'Ben bu masadayım', onclick: () => { S.overlay = 'hide'; renderOverlay(); } })));
+  }
+  function gameOverSheet() {
+    const G = S.table;
+    const t = E.totals(G);
+    const esli = G.settings.mode === 'esli';
+    const list = h('div', { class: 'res' });
+    let items;
+    if (esli) items = [{ n: 'Takım A: ' + nm(0) + ' & ' + nm(2), v: t[0] + t[2] }, { n: 'Takım B: ' + nm(1) + ' & ' + nm(3), v: t[1] + t[3] }];
+    else items = [0, 1, 2, 3].map((s) => ({ n: nm(s), v: t[s] }));
+    items.sort((a, b) => a.v - b.v);
+    items.forEach((it, i) => list.append(h('div', { class: 'rp' },
+      h('div', { class: 'rv', style: 'width:34px', text: i + 1 + '.' }),
+      h('div', { class: 'grow' }, h('div', { class: 'rn', text: it.n })),
+      h('div', { class: 'rv', text: String(it.v) }))));
+    const seated = mySeats().length > 0;
+    return h('div', { class: 'sheet' }, h('h3', { text: 'Oyun bitti — ' + items[0].n.replace(/^Takım (.): .*/, 'Takım $1') + ' kazandı!' }), list,
+      h('div', { class: 'acts' },
+        h('button', { class: 'btn ghost', text: 'Puanlar', onclick: () => { S.overlay = 'scores'; renderOverlay(); } }),
+        seated ? h('button', { class: 'btn', text: 'Yeni oyun', onclick: doRestart } )
+          : h('button', { class: 'btn', text: 'Ben bu masadayım', onclick: () => { S.overlay = 'hide'; renderOverlay(); } })),
+      h('button', { class: 'btn ghost wide', style: 'margin-top:8px', text: 'Ana sayfa', onclick: goHome }));
+  }
+  function rulesSheet(close) {
+    const st = S.table.settings;
+    return h('div', { class: 'sheet rules' }, h('h3', { text: 'Bu masanın kuralları' }),
+      h('ul', null,
+        h('li', { text: 'Başlayan 22, diğerleri 21 taş alır. Göstergenin bir üstü okeydir (★). Sahte okey (♣) okeyin yerine geçer.' }),
+        h('li', { text: 'Sıra sende: desteden çek ya da solundakinin attığı taşı al, sonra bir taş at.' }),
+        h('li', { text: 'Açılış: en az 101 puanlık seri/per' + (st.katlamali ? ' (katlamalı: öncekinden en az 1 fazla)' : '') + ' ya da en az 5 çift' + (st.katlamali ? ' (katlamalı: öncekinden en az 1 fazla)' : '') + '. Seri ile çift aynı açılışta karışmaz.' }),
+        h('li', { text: 'Soldan taş alan oyuncu elini açmamışsa o taşla aynı tur açmak zorundadır; açamazsa taşı geri bırakır.' }),
+        st.yanaCeza ? h('li', { text: 'Yana el açtırma: attığın taşla yanındaki açarsa taş değeri × 10 (seri) ya da × 20 (çift) ceza yersin.' }) : null,
+        h('li', { text: 'Açtıktan sonra herkesin perine işleyebilirsin. Okeyin yerine gerçek taşı koyarak okeyi alabilirsin (perde 4 renk tamamlanmalı); perin sahibi 101 ceza yer.' }),
+        h('li', { text: 'Okey atmak 101 ceza' + (st.islekCeza ? ', işlek taş atmak 101 ceza.' : '.') }),
+        h('li', { text: 'El sonu: biten −101. Açmayan 202. Açanlar elde kalan taş toplamı (çiftten açan ×2), eldeki her okey 101. Okeyle ya da çiftten bitince cezalar ×2. Elden bitiren −202, diğerleri 404.' }),
+        st.mode === 'esli' ? h('li', { text: 'Eşli: karşılıklı oturanlar eş. Biri bitirirse eşi o el puan almaz. Takım puanı iki oyuncunun toplamıdır.' }) : null,
+        h('li', { text: 'Ekranda: taşa dokun = seç; sürükle = taşı yerleştir, desteye bırak = at, yerdeki pere bırak = işle. Aralarında boşluk olan her grup ayrı per sayılır.' })),
+      h('div', { class: 'acts' }, h('button', { class: 'btn', text: 'Kapat', onclick: close })));
+  }
+
+  /*TEST_HOOK*/
+  let booted = false;
+  const start = () => { if (booted) return; booted = true; boot(); };
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+
+</script>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+</script>
+</body>
+</html>
