@@ -1647,10 +1647,10 @@ if (typeof module !== 'undefined') module.exports = E;
       await S.db.doc('masalar/' + t.code).delete();
       toast('Masa kapatıldı.');
     } catch (e) {
-      toast(t.host === S.uid ? errText(e) : 'Bu masayı sadece açan kişi kapatabilir.', 5000);
+      toast('Masa kapatılamadı: ' + errText(e), 5000);
     }
   }
-  function canClose(t) { return !!S.db && (t.host === S.uid || S.closeAny); }
+  function canClose(t) { return !!S.db && (t.host === S.uid || STANDALONE); }
   function startLocal() {
     S.localDb = S.localDb || LocalDB();
     const code = 'DENEME';
@@ -2114,7 +2114,7 @@ if (typeof module !== 'undefined') module.exports = E;
       seated.length > 0 && full ? h('button', { class: 'btn wide', text: 'Oyunu başlat', onclick: startGame }) : null,
       seated.length > 0 && !full ? h('p', { class: 'note', text: 'Arkadaşların bu sayfayı açıp ana sayfadaki masa listesinden bu masaya girince oturabilir. Denemek istersen boş koltuklara kendin de oturabilirsin.' }) : null,
       !seated.length ? h('p', { class: 'note', text: 'Oynamak için boş bir koltuğa dokun.' }) : null,
-      T.host === S.uid ? h('button', { class: 'btn ghost wide', style: 'margin-top:18px', text: 'Masayı kapat', onclick: closeTable }) : null].filter(Boolean));
+      (T.host === S.uid || STANDALONE) ? h('button', { class: 'btn ghost wide', style: 'margin-top:18px', text: 'Masayı kapat', onclick: closeTable }) : null].filter(Boolean));
     out.push(page);
     return out;
   }
@@ -2426,7 +2426,7 @@ if (typeof module !== 'undefined') module.exports = E;
       (G.phase === 'handEnd' || G.phase === 'gameOver') ? h('button', { class: 'btn ghost', text: 'El sonucunu göster', onclick: () => { S.overlay = null; renderOverlay(); } }) : null,
       mySeats().length ? h('button', { class: 'btn ghost', text: 'Koltuk aç (telefon değiştiren arkadaş için)', onclick: () => { S.overlay = 'free'; renderOverlay(); } }) : null,
       h('button', { class: 'btn ghost', text: 'Ana sayfaya dön', onclick: goHome }),
-      (G.host === S.uid && !G.local) ? h('button', { class: 'btn red', text: 'Masayı kapat', onclick: closeTable }) : null,
+      ((G.host === S.uid || STANDALONE) && !G.local) ? h('button', { class: 'btn red', text: 'Masayı kapat', onclick: closeTable }) : null,
       h('button', { class: 'btn', text: 'Kapat', onclick: () => { S.overlay = (G.phase === 'playing' ? null : 'hide'); renderOverlay(); } }));
     else if (S.overlay === 'scores') sheet = scoresSheet(() => { S.overlay = G.phase === 'playing' ? null : null; renderOverlay(); });
     else if (S.overlay === 'rules') sheet = rulesSheet(close);
