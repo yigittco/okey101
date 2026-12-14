@@ -239,211 +239,98 @@ table.sc td.pos { color: #ffb4a6; }
 </head>
 <body>
 <div id="app"></div>
-<script>window.OKEY_MQTT = {"ns": "yc101-x7q4m2", "urls": ["wss://mqtt.eclipseprojects.io:443/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"]};</script>
-<script src="mqtt.min.js"></script>
+<script>window.OKEY_FB = {"url": "https://okey101-f19b8-default-rtdb.europe-west1.firebasedatabase.app", "ns": "okey101"};</script>
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-database-compat.js"></script>
 <script>
-// ===================== MQTT DEPOSU (Claude dışı sürüm) =====================
-// Claude'un db arayüzünün oyunun kullandığı kısmını, herkese açık bir MQTT
-// aracısındaki "kalıcı" (retained) mesajlarla taklit eder. Her belge bir konu.
-function MqttDB(opts) {
-  const NS = opts.ns;
-  const urls = opts.urls;
-  const mirror = new Map();
-  const seen = new Set();
-  const docSubs = new Map();
-  const colSubs = new Set();
+// ===================== FIREBASE DEPOSU (Claude dışı sürüm) =====================
+// Oyunun kullandığı db arayüzünü Firebase Realtime Database ile sağlar.
+// Her belge NS/docs/<yol, '/' yerine '~'> altında { j: JSON metni } olarak durur;
+// böylece diziler ve boş listeler bozulmadan saklanır.
+function FireDB(opts) {
+  const app = firebase.initializeApp({ databaseURL: opts.url }, 'okey101');
+  const db = firebase.database(app);
+  const NS = opts.ns || 'okey101';
   const statusSubs = new Set();
-  let client = null, synced = false, quietT = null, urlIdx = 0, failT = null;
-  const state = { connected: false, synced: false, url: null };
-  const LS = 'okey101:mirror:';
-  const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-  const load = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-
-  const topic = (p) => NS + '/' + p;
-  const pathOf = (t) => t.slice(NS.length + 1);
-  const copy = (d) => JSON.parse(JSON.stringify(d));
-  function snapOf(path) {
-    const d = mirror.get(path);
-    return { id: path.split('/').pop(), exists: d !== undefined, data: () => (d === undefined ? undefined : copy(d)), metadata: { fromCache: !synced, hasPendingWrites: false } };
+  const state = { connected: false, synced: false };
+  const flat = (p) => p.split('/').join('~');
+  const unflat = (k) => k.split('~').join('/');
+  const ref = (p) => db.ref(NS + '/docs/' + flat(p));
+  const enc = (d) => ({ j: JSON.stringify(d) });
+  const dec = (v) => { if (!v || typeof v.j !== 'string') return undefined; try { return JSON.parse(v.j); } catch (e) { return undefined; } };
+  const errOf = (e) => ({ code: /permission/i.test(String((e && (e.code || e.message)) || '')) ? 'permission_denied' : 'unavailable', message: String(e && e.message) });
+  function wrap(path, d) {
+    return { id: path.split('/').pop(), exists: d !== undefined, data: () => (d === undefined ? undefined : JSON.parse(JSON.stringify(d))), metadata: { fromCache: false, hasPendingWrites: false } };
   }
-  function colSnap(q) {
-    const depth = q.path.split('/').length + 1;
-    let docs = [...mirror.keys()].filter((k) => k.startsWith(q.path + '/') && k.split('/').length === depth).map(snapOf);
-    if (q.ord) {
-      const [f, dir] = q.ord;
-      docs.sort((a, b) => ((a.data()[f] || 0) - (b.data()[f] || 0)) * (dir === 'desc' ? -1 : 1));
-    }
-    if (q.lim) docs = docs.slice(0, q.lim);
-    return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: !synced }, docChanges: () => [] };
-  }
-  function emit(path) {
-    const s = docSubs.get(path);
-    if (s) s.forEach((cb) => { try { cb(snapOf(path)); } catch (e) { console.error(e); } });
-    const cp = path.split('/').slice(0, -1).join('/');
-    colSubs.forEach((q) => { if (q.path === cp) try { q.cb(colSnap(q)); } catch (e) { console.error(e); } });
-  }
-  function emitAll() {
-    for (const [p, s] of docSubs) s.forEach((cb) => { try { cb(snapOf(p)); } catch (e) { console.error(e); } });
-    colSubs.forEach((q) => { try { q.cb(colSnap(q)); } catch (e) { console.error(e); } });
-  }
-  function setStatus() {
-    state.connected = !!(client && client.connected);
-    state.synced = synced;
+  db.ref('.info/connected').on('value', (s) => {
+    state.connected = !!s.val();
+    if (state.connected) state.synced = true;
     statusSubs.forEach((f) => f({ ...state }));
-  }
-  function markSyncedSoon() {
-    clearTimeout(quietT);
-    quietT = setTimeout(() => {
-      const first = !synced;
-      synced = true;
-      setStatus();
-      emitAll();
-      if (first) repair();
-    }, 700);
-  }
-  // Aracı yeniden başladıysa ve bir masa kaybolduysa, son bilinen hâli geri yaz.
-  function repair() {
-    let keys = [];
-    try { keys = Object.keys(localStorage).filter((k) => k.startsWith(LS)); } catch (e) {}
-    for (const k of keys) {
-      const path = k.slice(LS.length);
-      if (seen.has(path)) continue;
-      const raw = load(k);
-      if (!raw) continue;
-      try {
-        const d = JSON.parse(raw);
-        if (d && d.updated && Date.now() - d.updated < 3 * 864e5) publish(path, d);
-      } catch (e) {}
-    }
-  }
-  function onMessage(t, payload) {
-    if (!t.startsWith(NS + '/')) return;
-    const p = pathOf(t);
-    seen.add(p);
-    let d = null;
-    if (payload && payload.length) {
-      try { d = JSON.parse(new TextDecoder().decode(payload)); } catch (e) { return; }
-    }
-    if (!d || d.__deleted) mirror.delete(p);
-    else {
-      const cur = mirror.get(p);
-      if (cur && cur.code && d.code === cur.code && cur.created === d.created && (d.v || 0) < (cur.v || 0)) return;
-      mirror.set(p, d);
-      if (p.split('/').length === 2) save(LS + p, JSON.stringify(d));
-    }
-    if (synced) emit(p);
-    else markSyncedSoon();
-  }
-  function connect() {
-    const url = urls[urlIdx % urls.length];
-    state.url = url;
-    try { if (client) client.end(true); } catch (e) {}
-    synced = false;
-    client = mqtt.connect(url, {
-      clientId: 'o101_' + Math.random().toString(36).slice(2, 12),
-      clean: true, keepalive: 30, reconnectPeriod: 2500, connectTimeout: 8000, protocolVersion: 4,
-    });
-    clearTimeout(failT);
-    failT = setTimeout(() => {
-      if (!client.connected && !synced) { urlIdx++; connect(); }
-    }, urlIdx % urls.length === 0 ? 12000 : 9000);
-    client.on('connect', () => {
-      clearTimeout(failT);
-      setStatus();
-      if (urlIdx % urls.length !== 0) probePrimary();
-      client.subscribe(NS + '/masalar/#', { qos: 1 }, (err) => {
-        if (err) return;
-        markSyncedSoon();
-      });
-    });
-    client.on('message', onMessage);
-    client.on('close', setStatus);
-    client.on('offline', setStatus);
-    client.on('reconnect', setStatus);
-    client.on('error', () => {});
-  }
-  // Yedek sunucudaysak ana sunucu düzelince ona dön (herkes aynı yerde buluşsun)
-  let probeT = null;
-  function probePrimary() {
-    clearTimeout(probeT);
-    probeT = setTimeout(() => {
-      if (urlIdx % urls.length === 0) return;
-      const t = mqtt.connect(urls[0], { clientId: 'o101p_' + Math.random().toString(36).slice(2, 10), reconnectPeriod: 0, connectTimeout: 8000 });
-      let done = false;
-      t.on('connect', () => { done = true; try { t.end(true); } catch (e) {} urlIdx = 0; connect(); });
-      t.on('error', () => {});
-      setTimeout(() => { if (!done) { try { t.end(true); } catch (e) {} probePrimary(); } }, 9000);
-    }, 45000);
-  }
-  function publish(path, data) {
-    return new Promise((res, rej) => {
-      const body = data === null ? '' : JSON.stringify(data);
-      const to = setTimeout(() => rej({ code: 'unavailable', message: 'timeout' }), 12000);
-      client.publish(topic(path), body, { qos: 1, retain: true }, (err) => {
-        clearTimeout(to);
-        if (err) rej({ code: 'unavailable', message: String(err) });
-        else res();
-      });
-    });
-  }
-  function whenSynced(ms = 6000) {
-    if (synced) return Promise.resolve();
-    return new Promise((res) => {
-      const t0 = Date.now();
-      const iv = setInterval(() => { if (synced || Date.now() - t0 > ms) { clearInterval(iv); res(); } }, 100);
-    });
-  }
+  });
   function doc(path) {
     return {
       path, id: path.split('/').pop(),
-      get: async () => { await whenSynced(); return snapOf(path); },
-      set: async (data) => {
-        const d = copy(data);
-        mirror.set(path, d);
-        seen.add(path);
-        if (path.split('/').length === 2) save(LS + path, JSON.stringify(d));
-        emit(path);
-        await publish(path, d);
+      get: () => ref(path).get().then((s) => wrap(path, dec(s.val())), (e) => { throw errOf(e); }),
+      set: (data) => ref(path).set(enc(data)).catch((e) => { throw errOf(e); }),
+      update: async (data) => {
+        const s = await ref(path).get();
+        const cur = dec(s.val()) || {};
+        return ref(path).set(enc({ ...cur, ...data })).catch((e) => { throw errOf(e); });
       },
-      update: async (data) => { const d = { ...(mirror.get(path) || {}), ...copy(data) }; mirror.set(path, d); emit(path); await publish(path, d); },
-      delete: async () => {
-        mirror.delete(path);
-        try { localStorage.removeItem(LS + path); } catch (e) {}
-        emit(path);
-        await publish(path, path.split('/').length === 2 ? { __deleted: true, at: Date.now() } : null);
-      },
-      acquire: async () => ({ acquired: true }),
-      onSnapshot: (next) => {
-        if (!docSubs.has(path)) docSubs.set(path, new Set());
-        docSubs.get(path).add(next);
-        setTimeout(() => next(snapOf(path)), 0);
-        return () => docSubs.get(path) && docSubs.get(path).delete(next);
+      delete: () => ref(path).remove().catch((e) => { throw errOf(e); }),
+      acquire: ({ holder, ttlMs }) =>
+        db.ref(NS + '/lease/' + flat(path)).transaction((cur) => {
+          const now = Date.now();
+          if (cur && cur.h !== holder && cur.e > now) return undefined;
+          return { h: holder, e: now + Math.max(1000, Math.min(ttlMs || 30000, 600000)) };
+        }).then((r) => ({ acquired: !!r.committed }), () => ({ acquired: true })),
+      onSnapshot: (next, onErr) => {
+        const r = ref(path);
+        const cb = (s) => next(wrap(path, dec(s.val())));
+        r.on('value', cb, (e) => onErr && onErr(errOf(e)));
+        return () => r.off('value', cb);
       },
       collection: (sub) => collection(path + '/' + sub),
     };
   }
   function collection(path) {
+    const prefix = flat(path) + '~';
+    const depth = path.split('/').length + 1;
+    const snapOf = (s, q) => {
+      let docs = [];
+      s.forEach((c) => {
+        const p = unflat(c.key);
+        if (p.split('/').length !== depth) return;
+        const d = dec(c.val());
+        if (d !== undefined) docs.push(wrap(p, d));
+      });
+      if (q.ord) {
+        const [f, dir] = q.ord;
+        docs.sort((a, b) => ((a.data()[f] || 0) - (b.data()[f] || 0)) * (dir === 'desc' ? -1 : 1));
+      }
+      if (q.lim) docs = docs.slice(0, q.lim);
+      return { docs, size: docs.length, empty: !docs.length, metadata: { fromCache: false }, docChanges: () => [] };
+    };
+    const query = () => db.ref(NS + '/docs').orderByKey().startAt(prefix).endAt(prefix + '');
     const mk = (q) => ({
       path,
       doc: (id) => doc(path + '/' + (id || Math.random().toString(36).slice(2, 12))),
       orderBy: (f, dir) => mk({ ...q, ord: [f, dir || 'asc'] }),
       limit: (n) => mk({ ...q, lim: n }),
       where: () => mk(q),
-      get: async () => { await whenSynced(); return colSnap({ path, ...q }); },
-      onSnapshot: (next) => {
-        const sub = { path, ...q, cb: next };
-        colSubs.add(sub);
-        setTimeout(() => next(colSnap(sub)), 0);
-        return () => colSubs.delete(sub);
+      get: () => query().get().then((s) => snapOf(s, q), (e) => { throw errOf(e); }),
+      onSnapshot: (next, onErr) => {
+        const r = query();
+        const cb = (s) => next(snapOf(s, q));
+        r.on('value', cb, (e) => onErr && onErr(errOf(e)));
+        return () => r.off('value', cb);
       },
     });
     return mk({});
   }
-  connect();
   return {
     doc, collection,
     onStatus: (f) => { statusSubs.add(f); f({ ...state }); return () => statusSubs.delete(f); },
-    reconnect: () => { urlIdx++; connect(); },
   };
 }
 
@@ -1191,7 +1078,7 @@ if (typeof module !== 'undefined') module.exports = E;
 <script>
 // ===================== ARAYÜZ =====================
 (() => {
-  const STANDALONE = !!window.OKEY_MQTT;
+  const STANDALONE = !!(window.OKEY_MQTT || window.OKEY_FB);
   const COLS = 15, SLOTS = 30;
   const S = {
     screen: 'home', conn: 'wait', db: null, user: null, uid: null, canWrite: null, isOwner: false,
@@ -1268,6 +1155,7 @@ if (typeof module !== 'undefined') module.exports = E;
   function vibrate(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
   function errText(e) {
     const c = e && e.code;
+    if (c === 'permission_denied') return 'Veritabanı yazmaya izin vermiyor. Firebase’de Realtime Database → Kurallar (Rules) ayarını kontrol et.';
     if (c === 'invalid_argument') return 'Kaydedilemedi. Bu sayfada yazma iznin yok gibi görünüyor: sayfa sahibinin seni e-postayla "Düzenleyici" olarak eklemesi gerekiyor.';
     if (c === 'quota_exceeded') return 'Kayıt alanı doldu. Eski masaları kapatıp tekrar dene.';
     if (c === 'resource_exhausted') return 'Çok hızlı işlem yapıldı, biraz bekleyip tekrar dene.';
@@ -1322,7 +1210,7 @@ if (typeof module !== 'undefined') module.exports = E;
     if (STANDALONE) {
       S.canWrite = true;
       try {
-        S.db = MqttDB(window.OKEY_MQTT);
+        S.db = window.OKEY_FB ? FireDB(window.OKEY_FB) : MqttDB(window.OKEY_MQTT);
         S.db.onStatus((st) => {
           const prev = S.conn;
           S.conn = st.synced ? (st.connected ? 'online' : 'reconnecting') : 'wait';
@@ -1389,6 +1277,11 @@ if (typeof module !== 'undefined') module.exports = E;
         (qs) => {
           S.tables = qs.docs.map((d) => ({ id: d.id, ...d.data() }));
           S.tablesLoaded = true;
+          if (STANDALONE && !S.cleaned) {
+            S.cleaned = true;
+            const old = S.tables.filter((t) => t.code && Date.now() - (t.updated || t.created || 0) > 7 * 864e5);
+            (async () => { for (const t of old) { try { for (let i = 0; i < 4; i++) await S.db.doc('masalar/' + t.code + '/koltuklar/' + i).delete(); await S.db.doc('masalar/' + t.code).delete(); } catch (e) {} } })();
+          }
           const tl = document.getElementById('tlist');
           if (S.screen === 'home' && tl) { tl.replaceChildren(); fillTableList(tl); }
           else if (S.screen === 'home') render();
