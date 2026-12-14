@@ -1254,7 +1254,7 @@ if (typeof module !== 'undefined') module.exports = E;
     const st = document.getElementById('stage');
     const ae = document.activeElement;
     const typing = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
-    if (typing && rot === isRot()) return; // klavye açılınca ekranı yeniden boyutlandırma
+    if (typing) return; // klavye açıkken ekranı yeniden boyutlandırma / çevirme
     html.classList.toggle('rot', rot);
     if (st) {
       if (rot) {
@@ -1397,6 +1397,7 @@ if (typeof module !== 'undefined') module.exports = E;
     if (!S.uid) { S.uid = 'l-' + rid(); store.set('okey101:uid', S.uid); }
     applyRotation();
     sizeVars();
+    document.addEventListener('focusout', () => setTimeout(() => { applyRotation(); sizeVars(); }, 300));
     lockLandscape(true);
     document.addEventListener('pointerdown', () => lockLandscape(true), { once: true });
     let lastW = geom().W;
