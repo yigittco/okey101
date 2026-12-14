@@ -239,7 +239,7 @@ table.sc td.pos { color: #ffb4a6; }
 </head>
 <body>
 <div id="app"></div>
-<script>window.OKEY_MQTT = {"ns": "yc101-x7q4m2", "urls": ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"]};</script>
+<script>window.OKEY_MQTT = {"ns": "yc101-x7q4m2", "urls": ["wss://mqtt.eclipseprojects.io:443/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt"]};</script>
 <script src="mqtt.min.js"></script>
 <script>
 // ===================== MQTT DEPOSU (Claude dışı sürüm) =====================
@@ -346,10 +346,11 @@ function MqttDB(opts) {
     clearTimeout(failT);
     failT = setTimeout(() => {
       if (!client.connected && !synced) { urlIdx++; connect(); }
-    }, 9000);
+    }, urlIdx % urls.length === 0 ? 12000 : 9000);
     client.on('connect', () => {
       clearTimeout(failT);
       setStatus();
+      if (urlIdx % urls.length !== 0) probePrimary();
       client.subscribe(NS + '/masalar/#', { qos: 1 }, (err) => {
         if (err) return;
         markSyncedSoon();
@@ -360,6 +361,19 @@ function MqttDB(opts) {
     client.on('offline', setStatus);
     client.on('reconnect', setStatus);
     client.on('error', () => {});
+  }
+  // Yedek sunucudaysak ana sunucu düzelince ona dön (herkes aynı yerde buluşsun)
+  let probeT = null;
+  function probePrimary() {
+    clearTimeout(probeT);
+    probeT = setTimeout(() => {
+      if (urlIdx % urls.length === 0) return;
+      const t = mqtt.connect(urls[0], { clientId: 'o101p_' + Math.random().toString(36).slice(2, 10), reconnectPeriod: 0, connectTimeout: 8000 });
+      let done = false;
+      t.on('connect', () => { done = true; try { t.end(true); } catch (e) {} urlIdx = 0; connect(); });
+      t.on('error', () => {});
+      setTimeout(() => { if (!done) { try { t.end(true); } catch (e) {} probePrimary(); } }, 9000);
+    }, 45000);
   }
   function publish(path, data) {
     return new Promise((res, rej) => {
