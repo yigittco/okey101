@@ -242,6 +242,141 @@ table.sc td.pos { color: #ffb4a6; }
 .connbar { position: fixed; top: 0; left: 0; right: 0; z-index: 110; background: #b23b2e; color: #fff; text-align: center; font-size: 13px; font-weight: 700; padding: 6px 8px calc(6px); }
 .spect .btn { margin: 3px; }
 
+/* ===== yeni masa düzeni ===== */
+.tile { background: linear-gradient(180deg, #ffffff 0%, #fbf8ef 55%, #e9e3d3 100%); box-shadow: 0 1px 0 #cbc3ab, 0 2px 4px rgba(0,0,0,.35), inset 0 -2px 0 rgba(0,0,0,.06); }
+.tile .num { font-size: calc(var(--th) * .5); margin-top: calc(var(--th) * .07); letter-spacing: -.5px; }
+.tile::after { width: calc(var(--tw) * .34); height: calc(var(--tw) * .34); bottom: calc(var(--th) * .1); background: #e7e2d4; border: max(1px, calc(var(--tw) * .05)) solid #c8c1ad; opacity: 1; box-sizing: border-box; }
+.tile.c1 { color: #e2a400; } .tile.c2 { color: #1688d4; }
+.tile.fake .num { color: #1f9d48; font-family: system-ui, sans-serif; font-size: calc(var(--th) * .48); }
+.tile.back::after { display: none; }
+.pt { --tw: var(--pw); --th: var(--ph); }
+.tiny::after, .mini::after { border-width: 1px; }
+
+.game2 {
+  flex: 1; min-height: 0; display: grid; gap: 6px; padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  grid-template-columns: var(--side) minmax(0, 1fr) auto var(--side);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "left top top right" "left table info right" "strip strip strip strip" "cift rack rack seri";
+}
+.g-top { grid-area: top; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.g-tl, .g-tr { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.g-tr { justify-content: flex-end; }
+.g-top .ib { border: 0; background: rgba(0,0,0,.3); color: var(--ink); border-radius: 8px; padding: 6px 9px; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.elinfo { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.elinfo b { color: var(--ink); }
+.chip2 { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 7px; background: rgba(0,0,0,.3); color: #cfe7da; white-space: nowrap; }
+.g-left { grid-area: left; } .g-right { grid-area: right; }
+.g-left, .g-right { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; min-height: 0; }
+
+.pcard { position: relative; background: rgba(0,0,0,.34); border: 2px solid rgba(255,255,255,.06); border-radius: 12px; padding: 6px 5px 5px; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; min-width: 0; }
+.pcard.top { flex-direction: row; width: auto; min-width: 0; max-width: 60%; padding: 4px 10px 4px 5px; gap: 8px; }
+.pcard.top .pinfo { text-align: left; }
+.pcard.turn, .mecard.turn { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 0 14px rgba(242,193,78,.55); }
+.pinfo { min-width: 0; max-width: 100%; text-align: center; }
+.ava { width: 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 900; font-size: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px rgba(255,255,255,.75), 0 2px 5px rgba(0,0,0,.4); flex: none; }
+.ava.sm { width: 26px; height: 26px; font-size: 13px; }
+.pname { font-weight: 800; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pstat { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.pstat .op { color: #7ee2a8; font-weight: 800; }
+.pteam { font-size: 9px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: .5px; }
+.pturn { position: absolute; top: -8px; right: -4px; background: var(--gold); color: #2a1d00; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 6px; }
+.rfig { display: flex; align-items: center; gap: 1px; padding: 2px 3px; border-radius: 3px; background: linear-gradient(180deg, #c3843f, #7a4a1f); box-shadow: inset 0 -2px 0 rgba(0,0,0,.25); }
+.rfig i { width: 4px; height: 8px; background: #f4ecd8; border-radius: 1px; }
+.rfig b { font-size: 9px; color: #fff; margin-left: 3px; }
+
+.pile2 { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 4px; border-radius: 10px; border: 2px dashed rgba(255,255,255,.12); background: rgba(0,0,0,.15); touch-action: none; min-width: calc(var(--pw) + 12px); }
+.pile2 .cap, .deck2 .cap, .gost .cap { font-size: 10px; font-weight: 900; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.pile2.act, .deck2.act { border: 2px solid var(--gold); background: rgba(242,193,78,.16); cursor: pointer; }
+.pile2.act .cap, .deck2.act .cap { color: var(--gold); }
+.pile2.over { border-color: #6fe39a; background: rgba(111,227,154,.2); }
+
+.g-table { grid-area: table; min-height: 0; overflow-y: auto; border-radius: 12px; padding: 8px;
+  background-color: #0d3424;
+  background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, transparent 1px 24px), repeating-linear-gradient(90deg, rgba(255,255,255,.045) 0 1px, transparent 1px 24px);
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,.35), inset 0 6px 18px rgba(0,0,0,.3); }
+.tempty { color: rgba(255,255,255,.35); text-align: center; font-weight: 800; font-size: 13px; padding: 18px 6px; }
+.owner .ol { display: flex; align-items: center; gap: 5px; }
+.owner .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.tip2 { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); background: rgba(0,0,0,.35); border-radius: 8px; padding: 6px 9px; margin-bottom: 6px; }
+.tip2 span { flex: 1; }
+.tip2 button { border: 0; background: none; color: var(--ink); font-weight: 800; }
+
+.g-info { grid-area: info; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 2px; }
+.gost { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.okl2 { display: flex; align-items: center; gap: 3px; font-size: 10px; color: var(--muted); margin-top: 2px; }
+.deck2 { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border-radius: 10px; border: 2px solid transparent; touch-action: none; }
+.deck2 .tile.back { background: linear-gradient(160deg, #f6f3ea, #ddd6c4); }
+.deck2 .tile.back::after { display: block; }
+.dcount { position: absolute; left: 50%; top: calc(var(--ph) - 4px); transform: translateX(-50%); background: #1d5fc4; color: #fff; font-weight: 900; font-size: 12px; padding: 1px 8px; border-radius: 9px; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
+
+.g-strip { grid-area: strip; display: flex; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; }
+.mecard { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border-radius: 10px; background: rgba(0,0,0,.34); border: 2px solid transparent; flex: none; max-width: 30%; }
+.mecard > div { min-width: 0; }
+.status2 { flex: 1; min-width: 0; text-align: center; font-size: 12px; line-height: 1.25; }
+.status2 .smine { color: var(--gold); font-weight: 800; }
+.status2 .slog { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cnt2 { flex: none; font-size: 11px; color: var(--muted); background: rgba(0,0,0,.3); padding: 4px 8px; border-radius: 9px; white-space: nowrap; }
+.cnt2 b { color: var(--ink); }
+.cnt2 b.okk { color: #7ee2a8; }
+.g-strip .btn { flex: none; }
+
+.g-rack { grid-area: rack; min-width: 0; border-radius: 10px; }
+.g-rack.rack { padding: 6px 6px 4px; border-top: 0; box-shadow: 0 4px 0 #4e2f12, 0 8px 18px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.18); background: linear-gradient(180deg, #d08a3e 0%, #a9642a 45%, #7c4518 100%); }
+.g-rack .rrow { border-bottom: 4px solid rgba(60,30,8,.55); }
+.g-rack.spect { padding: 10px; text-align: center; color: var(--muted); font-size: 13px; background: rgba(0,0,0,.25); }
+.dizbtn { border: 0; border-radius: 12px; cursor: pointer; color: #fff; font-weight: 900; font-size: 13px; letter-spacing: .3px; text-transform: uppercase;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px 4px;
+  background: linear-gradient(180deg, #2f78c4, #1b4f8c); box-shadow: 0 4px 0 #11325c, 0 6px 12px rgba(0,0,0,.4); touch-action: manipulation; }
+.dizbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #11325c; }
+.dizbtn.cift { grid-area: cift; } .dizbtn.seri { grid-area: seri; }
+.dizicon { display: flex; gap: 1px; }
+.dizicon .tile { --tw: 15px; --th: 20px; }
+.dizicon .tile .num { font-size: 11px; }
+
+@media (orientation: portrait) {
+  .game2 {
+    grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    grid-template-areas: "top top top" "left table right" "cift info seri" "strip strip strip" "rack rack rack";
+  }
+  .g-tr .chip2 { display: none; }
+  .pcard.top { max-width: 48%; }
+  .g-info { flex-direction: row; gap: 14px; }
+  .gost { flex-direction: row; gap: 5px; }
+  .gost .okl2 { margin: 0; }
+  .dizbtn { flex-direction: row; font-size: 11px; padding: 6px; gap: 5px; }
+  .dizicon .tile { --tw: 12px; --th: 17px; }
+  .dizicon .tile .num { font-size: 9px; }
+  .mecard { max-width: 34%; }
+  .g-strip { flex-wrap: wrap; justify-content: center; }
+  .status2 { flex-basis: 40%; }
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  .game2 { gap: 4px; padding-top: 4px; }
+  .pcard { padding: 4px 4px 3px; gap: 2px; }
+  .ava { width: 28px; height: 28px; font-size: 14px; }
+  .pcard.top .ava { width: 26px; height: 26px; }
+  .status2 .slog { display: none; }
+  .g-top .ib { padding: 4px 8px; }
+}
+
+.pile2 .cap { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); background: #10301f; padding: 0 5px; border-radius: 5px; }
+.pile2.act .cap { background: var(--gold); color: #2a1d00; }
+.dcount { top: calc(var(--ph) * .5 - 6px); }
+.deck2 .cap { margin-top: 2px; }
+.g-left, .g-right { overflow: hidden; padding: 2px 0 8px; }
+@media (orientation: portrait) {
+  .g-tl { flex: none; }
+  .g-tr { display: none; }
+  .pcard.top { flex: 1; max-width: none; }
+  .pcard.top .rfig i { width: 3px; }
+}
+
+@media (orientation: portrait) {
+  .pcard.side .rfig i:nth-child(n+6) { display: none; }
+  .pcard.side .rfig { padding: 2px; }
+}
+
 #app { padding-top: env(safe-area-inset-top); }
 </style>
 </head>
@@ -1311,19 +1446,36 @@ if (typeof module !== 'undefined') module.exports = E;
     b.textContent = S.conn === 'wait' ? 'Bağlanıyor…' : 'Bağlantı koptu, yeniden bağlanıyor…';
   }
   function sizeVars() {
-    const W = Math.min(window.innerWidth, 900);
-    const H = window.innerHeight;
-    let tw = Math.floor((W - 12) / COLS) - 3;
-    const land = window.innerWidth > window.innerHeight && H < 540;
-    tw = Math.min(tw, 54, Math.floor((H * (land ? 0.11 : 0.085)) / 1.38));
-    tw = Math.max(tw, 18);
-    const th = Math.round(tw * 1.38);
-    const mw = Math.max(15, Math.min(24, Math.round(tw * 0.8)));
+    const W = window.innerWidth, H = window.innerHeight;
+    const land = W > H;
+    let tw, side;
+    if (land) {
+      side = Math.max(72, Math.min(130, Math.round(W * 0.115)));
+      tw = Math.floor((W - 2 * side - 28) / COLS) - 3;
+      tw = Math.min(tw, Math.floor((H * 0.128) / 1.36));
+    } else {
+      side = Math.max(62, Math.min(96, Math.round(W * 0.17)));
+      tw = Math.floor((W - 16) / COLS) - 3;
+      tw = Math.min(tw, Math.floor((H * 0.072) / 1.36));
+    }
+    tw = Math.max(18, Math.min(tw, 60));
+    const th = Math.round(tw * 1.36);
+    let pw = Math.max(18, Math.round(tw * (land ? 0.86 : 0.95)));
+    if (land) {
+      // yan sütun: üstte ve altta atılan taş, ortada oyuncu kartı; hepsi sığmalı
+      const colH = H - (th * 2 + 30) - 34 - 16;
+      const maxPh = Math.floor((colH - 92) / 2) - 8;
+      pw = Math.max(16, Math.min(pw, Math.floor(maxPh / 1.36)));
+    }
+    const mw = Math.max(15, Math.min(30, Math.round(tw * (land ? 0.74 : 0.82))));
     const st = document.documentElement.style;
     st.setProperty('--tw', tw + 'px');
     st.setProperty('--th', th + 'px');
+    st.setProperty('--pw', pw + 'px');
+    st.setProperty('--ph', Math.round(pw * 1.36) + 'px');
     st.setProperty('--mw', mw + 'px');
-    st.setProperty('--mh', Math.round(mw * 1.38) + 'px');
+    st.setProperty('--mh', Math.round(mw * 1.36) + 'px');
+    st.setProperty('--side', side + 'px');
   }
 
   // ---------- masa listesi ----------
@@ -1349,7 +1501,15 @@ if (typeof module !== 'undefined') module.exports = E;
     S.unsub = [];
     clearTimeout(S.loadTimer);
   }
+  function lockLandscape(on) {
+    try {
+      if (!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || !screen.orientation) return;
+      if (on) screen.orientation.lock('landscape').catch(() => {});
+      else screen.orientation.unlock();
+    } catch (e) {}
+  }
   function goHome() {
+    lockLandscape(false);
     cleanup();
     S.screen = 'home'; S.code = null; S.table = null; S.tableRef = null; S.local = false;
     S.sel.clear(); S.overlay = null;
@@ -1400,6 +1560,7 @@ if (typeof module !== 'undefined') module.exports = E;
   }
   function onTableChange(prev, G) {
     if (G.phase === 'lobby') { S.screen = 'lobby'; render(); return; }
+    if (S.screen !== 'game') lockLandscape(true);
     S.screen = 'game';
     const ms = mySeats();
     if (G.phase === 'playing' && ms.includes(G.turn)) {
@@ -1760,9 +1921,10 @@ if (typeof module !== 'undefined') module.exports = E;
     const fake = E.isFake(id);
     const joker = E.isJoker(id, ok);
     const face = fake ? { c: ok.c, n: ok.n } : E.base(id);
-    const d = h('div', { class: 'tile c' + face.c + (cls ? ' ' + cls : '') }, h('span', { class: 'num', text: String(face.n) }));
+    const d = fake
+      ? h('div', { class: 'tile fake' + (cls ? ' ' + cls : ''), title: 'Sahte okey' }, h('span', { class: 'num', text: '♣' }))
+      : h('div', { class: 'tile c' + face.c + (cls ? ' ' + cls : '') }, h('span', { class: 'num', text: String(face.n) }));
     if (joker) d.append(h('span', { class: 'badge star', text: '★' }));
-    if (fake) d.append(h('span', { class: 'badge clover', text: '♣' }));
     d.dataset.tile = id;
     return d;
   }
@@ -1935,50 +2097,98 @@ if (typeof module !== 'undefined') module.exports = E;
     if (n) claimSeat(i, n);
   }
 
+  // ---------- oyun ekranı (masa düzeni) ----------
+  const AVA = ['#e4572e', '#2f8fbf', '#e0a21b', '#8e5bc2'];
+  function avatarEl(s, sm) {
+    const n = (nm(s) || '?').trim();
+    return h('div', { class: 'ava' + (sm ? ' sm' : ''), style: 'background:' + AVA[s % 4], text: (n[0] || '?').toLocaleUpperCase('tr-TR') });
+  }
+  function rackFig(count) {
+    const f = h('div', { class: 'rfig', title: count + ' taş' });
+    for (let i = 0; i < Math.min(count, 11); i++) f.append(h('i'));
+    f.append(h('b', { text: String(count) }));
+    return f;
+  }
+  function seatCard(G, s, pos, me, tot) {
+    const op = G.opened[s];
+    const esli = G.settings.mode === 'esli';
+    const team = esli ? (E.teamOf(s) === E.teamOf(me) ? 'Eşin' : 'Rakip') : '';
+    const turn = G.phase === 'playing' && G.turn === s;
+    return h('div', { class: 'pcard ' + pos + (turn ? ' turn' : '') },
+      avatarEl(s),
+      h('div', { class: 'pinfo' },
+        h('div', { class: 'pname', text: nm(s) }),
+        h('div', { class: 'pstat' },
+          op ? h('span', { class: 'op', text: op.type === 'cift' ? op.value + ' çift' : 'Açtı ' + op.value }) : 'Açmadı',
+          ' · ' + tot[s]),
+        team ? h('div', { class: 'pteam', text: team }) : null),
+      rackFig((G.hands[s] || []).length),
+      turn ? h('div', { class: 'pturn', text: 'Sırası' }) : null);
+  }
+  function pileEl(G, s, o) {
+    const pile = G.discards[s];
+    const top = pile.length ? pile[pile.length - 1] : null;
+    return h('div', { class: 'pile2' + (o.act ? ' act' : ''), dataset: o.drop ? { drop: 'discard' } : undefined, onclick: o.onclick || null, title: o.title || '' },
+      top !== null ? tileEl(top, G.okey, 'pt') : h('div', { class: 'ph pt' }),
+      o.cap ? h('span', { class: 'cap', text: o.cap }) : null);
+  }
+  function dizIcon(nums, cols) {
+    return h('div', { class: 'dizicon' }, nums.map((n, i) => h('div', { class: 'tile tiny c' + cols[i] }, h('span', { class: 'num', text: String(n) }))));
+  }
   function renderGame() {
     const G = S.table;
     const ok = G.okey;
     const seat = viewSeat();
     const me = seat < 0 ? 0 : seat;
     const ms = mySeats();
-    const esli = G.settings.mode === 'esli';
-    const root = h('div', { class: 'game' });
     const th = E.thresholds(G);
     const tot = E.totals(G);
-    // üst çubuk
-    root.append(h('div', { class: 'topbar' },
-      h('button', { class: 'ib', text: '☰', 'aria-label': 'Menü', onclick: () => { S.overlay = 'menu'; renderOverlay(); } }),
-      h('span', { class: 'info' }, 'El ', h('b', { text: G.handNo + (G.settings.handCount ? '/' + G.settings.handCount : '') })),
-      h('span', { class: 'info', title: 'Gösterge ve okey' }, G.indicator !== undefined ? tileEl(G.indicator, ok, 'tiny') : null, '→', tileEl(ok.c * 13 + ok.n - 1, ok, 'tiny'), h('span', { class: 'okl', text: 'okey' })),
-      h('span', { class: 'sp' }),
-      ms.length > 1 ? h('button', { class: 'ib', text: '⇄ ' + nm(me).slice(0, 9), onclick: () => { const i = ms.indexOf(me); S.viewSeat = ms[(i + 1) % ms.length]; S.sel.clear(); render(); } }) : null,
-      h('button', { class: 'ib', text: 'Puan', onclick: () => { S.overlay = 'scores'; renderOverlay(); } })));
-    // rakipler
     const left = (me + 3) % 4, top = (me + 2) % 4, right = (me + 1) % 4;
-    const oppEl = (s, label) => {
-      const op = G.opened[s];
-      const pile = G.discards[s];
-      const team = esli ? (E.teamOf(s) === E.teamOf(me) ? 'Eşin' : 'Rakip') : '';
-      return h('div', { class: 'opp' + (G.phase === 'playing' && G.turn === s ? ' turn' : '') },
-        h('div', { class: 'oi' },
-          h('div', { class: 'pos', text: label + (team ? ' · ' + team : '') }),
-          h('div', { class: 'on', text: nm(s) }),
-          h('div', { class: 'os' }, (G.hands[s] || []).length + ' taş · ',
-            op ? h('span', { class: 'op', text: op.type === 'cift' ? op.value + ' çift' : 'Açtı ' + op.value }) : 'Açmadı',
-            ' · ' + tot[s])),
-        s !== left && pile.length ? tileEl(pile[pile.length - 1], ok, 'mini') : null);
-    };
-    root.append(h('div', { class: 'opps' }, oppEl(left, 'Sol'), oppEl(top, 'Karşı'), oppEl(right, 'Sağ')));
-    if (!store.get('okey101:tip1') && window.innerHeight > window.innerWidth)
-      root.append(h('div', { class: 'tip' }, h('span', { style: 'flex:1', text: 'İpucu: telefonu yan çevirirsen taşlar büyür. Taşları sürükleyip diz, aralarına boşluk bırakarak grupla.' }),
-        h('button', { text: '✕', onclick: () => { store.set('okey101:tip1', '1'); render(); } })));
-    // masa (perler)
     const L = seat >= 0 ? getLayout(seat) : null;
     if (L) for (const id of [...S.sel]) if (!L.includes(id)) S.sel.delete(id);
     const selIds = L ? L.filter((id) => id !== null && S.sel.has(id)) : [];
     const canAddTo = (m) => seat >= 0 && G.opened[seat] && selIds.length && m.type !== 'pair' && !!E.addMany(m, selIds, ok);
-    const area = h('div', { class: 'tablearea' });
-    if (!G.melds.length) area.append(h('div', { class: 'empty', text: 'Henüz açan yok. Açmak için seri en az ' + th.seri + ' ya da en az ' + th.cift + ' çift.' }));
+    const turnMine = myTurn();
+    const playStage = turnMine && G.stage === 'play';
+    const lp = G.discards[left];
+    const lTop = lp.length ? lp[lp.length - 1] : null;
+    const canTake = turnMine && G.stage === 'draw' && lTop !== null && !G.noSide && !E.isJoker(lTop, ok);
+    const canDraw = turnMine && G.stage === 'draw' && G.deck.length > 0;
+    const st = G.settings;
+    const root = h('div', { class: 'game2' + (turnMine ? ' myturn' : '') });
+
+    // üst: menü + karşıdaki oyuncu + masa ayarları
+    root.append(h('div', { class: 'g-top' },
+      h('div', { class: 'g-tl' },
+        h('button', { class: 'ib', text: '☰', 'aria-label': 'Menü', onclick: () => { S.overlay = 'menu'; renderOverlay(); } }),
+        h('span', { class: 'elinfo' }, 'El ', h('b', { text: G.handNo + (st.handCount ? '/' + st.handCount : '') })),
+        h('button', { class: 'ib', text: 'Puan', onclick: () => { S.overlay = 'scores'; renderOverlay(); } }),
+        ms.length > 1 ? h('button', { class: 'ib', text: '⇄', title: 'Koltuk değiştir', onclick: () => { const i = ms.indexOf(me); S.viewSeat = ms[(i + 1) % ms.length]; S.sel.clear(); render(); } }) : null),
+      seatCard(G, top, 'top', me, tot),
+      h('div', { class: 'g-tr' },
+        h('span', { class: 'chip2', text: st.mode === 'esli' ? 'Eşli' : 'Tekli' }),
+        h('span', { class: 'chip2', text: st.katlamali ? 'Katlamalı' : 'Katlamasız' }))));
+
+    // sol sütun: karşıdakinin attığı (sol üst), soldaki oyuncu, soldakinin attığı (alabileceğin)
+    root.append(h('div', { class: 'g-left' },
+      pileEl(G, top, { title: nm(top) + ' attı' }),
+      seatCard(G, left, 'side', me, tot),
+      pileEl(G, left, { act: canTake, cap: canTake ? 'Al' : '', onclick: canTake ? () => doTake() : null, title: nm(left) + ' attı' })));
+    // sağ sütun: sağdakinin attığı (sağ üst), sağdaki oyuncu, senin attığın (sağ alt)
+    root.append(h('div', { class: 'g-right' },
+      pileEl(G, right, { title: nm(right) + ' attı' }),
+      seatCard(G, right, 'side', me, tot),
+      pileEl(G, me, {
+        drop: true, act: playStage, cap: playStage ? 'At' : '', title: 'Senin attığın',
+        onclick: () => { if (playStage) { if (selIds.length === 1) doDiscard(selIds[0]); else toast('Atmak için bir taşı seç ya da buraya sürükle.'); } },
+      })));
+
+    // orta: masa
+    const area = h('div', { class: 'g-table tablearea' });
+    if (!store.get('okey101:tip2') && window.innerHeight > window.innerWidth)
+      area.append(h('div', { class: 'tip2' }, h('span', { text: 'Telefonu yan çevirirsen masa daha rahat görünür.' }),
+        h('button', { text: '✕', onclick: () => { store.set('okey101:tip2', '1'); render(); } })));
+    if (!G.melds.length) area.append(h('div', { class: 'tempty', text: 'Henüz açan yok · seri en az ' + th.seri + ' ya da en az ' + th.cift + ' çift' }));
     for (let k = 0; k < 4; k++) {
       const s = (me + k) % 4;
       const mine = G.melds.filter((m) => m.owner === s);
@@ -1986,70 +2196,74 @@ if (typeof module !== 'undefined') module.exports = E;
       const op = G.opened[s];
       const row = h('div', { class: 'mrow' });
       for (const m of mine) {
-        const el = h('div', { class: 'meld' + (canAddTo(m) ? ' can' : ''), dataset: { meld: m.id }, onclick: () => { if (selIds.length) doAdd(m.id, selIds); else if (myTurn() && G.opened[seat]) toast('İşlemek için önce ıstakadan taş seç, sonra bu pere dokun.'); } },
-          m.tiles.map((id) => tileEl(id, ok, 'mini')));
-        row.append(el);
+        row.append(h('div', {
+          class: 'meld' + (canAddTo(m) ? ' can' : ''), dataset: { meld: m.id },
+          onclick: () => { if (selIds.length) doAdd(m.id, selIds); else if (myTurn() && G.opened[seat]) toast('İşlemek için önce ıstakadan taş seç, sonra bu pere dokun.'); },
+        }, m.tiles.map((id) => tileEl(id, ok, 'mini'))));
       }
-      area.append(h('div', { class: 'owner' }, h('div', { class: 'ol', text: (s === me ? 'Sen' : nm(s)) + (op ? (op.type === 'cift' ? ' · ' + op.value + ' çiftle açtı' : ' · ' + op.value + ' ile açtı') : '') }), row));
+      area.append(h('div', { class: 'owner' },
+        h('div', { class: 'ol' }, h('span', { class: 'dot', style: 'background:' + AVA[s % 4] }),
+          (s === me && seat >= 0 ? 'Sen' : nm(s)) + (op ? (op.type === 'cift' ? ' · ' + op.value + ' çiftle açtı' : ' · ' + op.value + ' ile açtı') : '')),
+        row));
     }
     root.append(area);
-    // orta şerit
-    const turnMine = myTurn();
-    const lp = G.discards[left];
-    const lTop = lp.length ? lp[lp.length - 1] : null;
-    const canTake = turnMine && G.stage === 'draw' && lTop !== null && !G.noSide && !E.isJoker(lTop, ok);
-    const canDraw = turnMine && G.stage === 'draw' && G.deck.length > 0;
-    const myPile = G.discards[me];
+
+    // gösterge ve deste
+    root.append(h('div', { class: 'g-info' },
+      h('div', { class: 'gost' }, h('span', { class: 'cap', text: 'Gösterge' }), G.indicator !== undefined ? tileEl(G.indicator, ok, 'pt') : null,
+        h('span', { class: 'okl2' }, 'okey ', tileEl(ok.c * 13 + ok.n - 1, ok, 'tiny'))),
+      h('div', { class: 'deck2' + (canDraw ? ' act' : ''), onclick: canDraw ? () => doDraw() : null },
+        h('div', { class: 'tile back pt' }),
+        h('span', { class: 'dcount', text: String(G.deck.length) }),
+        h('span', { class: 'cap', text: canDraw ? 'Çek' : 'Deste' }))));
+
+    // durum şeridi
     let status;
-    if (G.phase !== 'playing') status = h('div', null, G.phase === 'gameOver' ? 'Oyun bitti.' : 'El bitti.');
-    else if (seat < 0) status = h('div', null, 'İzliyorsun · Sıra: ', h('b', { text: nm(G.turn) }));
+    if (G.phase !== 'playing') status = G.phase === 'gameOver' ? 'Oyun bitti.' : 'El bitti.';
+    else if (seat < 0) status = 'İzliyorsun · Sıra: ' + nm(G.turn);
     else if (turnMine) {
-      let t;
-      if (G.stage === 'draw') t = 'Desteden çek ya da soldaki taşı al.';
-      else if (G.side && G.side.mustOpen && !G.opened[seat]) t = 'Soldan aldığın taşla elini aç.';
-      else if (G.hands[seat].length === 1) t = 'Son taşını at ve bitir!';
-      else t = 'Bir taş at' + (G.opened[seat] ? ', istersen önce işle/indir.' : (G.stage === 'play' ? ' ya da elini aç.' : '.'));
-      status = h('div', null, h('b', { text: 'Sıra sende' }), ' · ' + t);
-    } else status = h('div', null, 'Sıra: ', h('b', { text: nm(G.turn) }));
+      if (G.stage === 'draw') status = 'Sıra sende: desteden çek ya da soldaki taşı al.';
+      else if (G.side && G.side.mustOpen && !G.opened[seat]) status = 'Sıra sende: soldan aldığın taşla elini aç.';
+      else if (G.hands[seat].length === 1) status = 'Sıra sende: son taşını at ve bitir!';
+      else status = 'Sıra sende: bir taş at' + (G.opened[seat] ? ', istersen önce işle/indir.' : ' ya da elini aç.');
+    } else status = 'Sıra: ' + nm(G.turn);
     const lastLog = (G.log || []).slice(-1)[0];
-    const ctl = h('div', { class: 'ctl' });
-    root.append(ctl);
-    ctl.append(h('div', { class: 'mid' },
-      h('div', { class: 'pile' + (canTake ? ' act' : ''), onclick: () => (canTake ? doTake() : null) },
-        lTop !== null ? tileEl(lTop, ok) : h('div', { class: 'ph' }), h('span', { class: 'cap', text: canTake ? 'Al' : 'Sol' })),
-      h('div', { class: 'pile' + (canDraw ? ' act' : ''), onclick: () => (canDraw ? doDraw() : null) },
-        h('div', { class: 'deckwrap' }, h('div', { class: 'tile back' }), h('span', { class: 'cnt', text: String(G.deck.length) })),
-        h('span', { class: 'cap', text: canDraw ? 'Çek' : 'Deste' })),
-      h('div', { class: 'status' }, status, lastLog ? h('div', { class: 'log', text: lastLog.s }) : null),
-      h('div', { class: 'pile' + (turnMine && G.stage === 'play' ? ' act' : ''), dataset: { drop: 'discard' }, onclick: () => { if (turnMine && G.stage === 'play') { if (selIds.length === 1) doDiscard(selIds[0]); else toast('Atmak için bir taşı seç ya da buraya sürükle.'); } } },
-        myPile.length ? tileEl(myPile[myPile.length - 1], ok) : h('div', { class: 'ph' }), h('span', { class: 'cap', text: turnMine && G.stage === 'play' ? 'At' : 'Attığın' }))));
+    const strip = h('div', { class: 'g-strip' });
+    if (seat >= 0) {
+      const op = G.opened[seat];
+      strip.append(h('div', { class: 'mecard' + (turnMine ? ' turn' : '') }, avatarEl(seat, true),
+        h('div', null, h('div', { class: 'pname', text: nm(seat) }), h('div', { class: 'pstat' },
+          op ? h('span', { class: 'op', text: op.type === 'cift' ? op.value + ' çift' : 'Açtın ' + op.value }) : 'Açmadın', ' · ' + tot[seat]))));
+    }
+    strip.append(h('div', { class: 'status2' }, h('div', { class: turnMine ? 'smine' : '', text: status }), lastLog ? h('div', { class: 'slog', text: lastLog.s }) : null));
+    if (seat >= 0) {
+      const ev = evalBlocks(blocks(L, S.sel.size > 0), ok);
+      const op = G.opened[seat];
+      strip.append(op
+        ? h('div', { class: 'cnt2' }, 'İndirilebilir ', h('b', { text: op.type === 'cift' ? ev.pairs + ' çift' : String(ev.seri) }))
+        : h('div', { class: 'cnt2' }, 'Seri ', h('b', { class: ev.seri >= th.seri ? 'okk' : '', text: String(ev.seri) }), '/' + th.seri,
+          ' · Çift ', h('b', { class: ev.pairs >= th.cift ? 'okk' : '', text: String(ev.pairs) }), '/' + th.cift));
+      if (playStage && G.side && G.side.mustOpen && !op) strip.append(h('button', { class: 'btn ghost sm', text: 'Geri bırak', onclick: doReturn }));
+      if (playStage && !op) strip.append(h('button', { class: 'btn sm', text: 'Aç', onclick: doOpen }));
+      if (playStage && op) strip.append(h('button', { class: 'btn sm', text: 'İndir', onclick: doLay }));
+      if (playStage) strip.append(h('button', { class: 'btn sm', text: 'At', onclick: () => (selIds.length === 1 ? doDiscard(selIds[0]) : toast('Atmak için tek bir taş seç.')) }));
+    }
+    root.append(strip);
+
     if (seat < 0) {
-      root.append(h('div', { class: 'spect' },
+      root.append(h('div', { class: 'g-rack spect' },
         h('div', { text: 'İzliyorsun. Bu masada oyuncuysan ve telefon değiştirdiysen, masadaki biri menüden "Koltuk aç" desin; sonra adına dokunup koltuğunu al:' }),
         h('div', { class: 'row', style: 'justify-content:center;flex-wrap:wrap;margin-top:8px' },
           G.players.map((p, i) => h('button', { class: 'btn sm' + (p.free ? '' : ' ghost'), text: p.name + (p.free ? ' (boş)' : ''), onclick: () => reclaim(i) })))));
       return root;
     }
-    // sayaç + düğmeler
-    const ev = evalBlocks(blocks(L, S.sel.size > 0), ok);
-    const op = G.opened[seat];
-    let cnt;
-    if (!op) cnt = h('div', { class: 'cnt' },
-      'Seri ', h('b', { class: ev.seri >= th.seri ? 'okk' : '', text: String(ev.seri) }), '/' + th.seri,
-      h('br'), 'Çift ', h('b', { class: ev.pairs >= th.cift ? 'okk' : '', text: String(ev.pairs) }), '/' + th.cift);
-    else cnt = h('div', { class: 'cnt' }, op.type === 'cift' ? op.value + ' çiftle açtın' : op.value + ' ile açtın', h('br'),
-      'İndirilebilir: ', h('b', { text: op.type === 'cift' ? ev.pairs + ' çift' : String(ev.seri) }));
-    const playStage = turnMine && G.stage === 'play';
-    const bar = h('div', { class: 'bar' }, cnt,
-      h('button', { class: 'btn ghost', text: 'Seri diz', onclick: () => { const r = E.solveSeri(G.hands[seat], ok); saveLayout(seat, arrangeWithGap(r.groups, r.rest, ok)); S.sel.clear(); render(); toast(r.value ? 'Bulunan seri toplamı: ' + r.value : 'Per bulunamadı.'); } }),
-      h('button', { class: 'btn ghost', text: 'Çift diz', onclick: () => { const r = E.solvePairs(G.hands[seat], ok); saveLayout(seat, arrangeWithGap(r.groups, r.rest, ok)); S.sel.clear(); render(); toast(r.count + ' çift bulundu.'); } }),
-      playStage && G.side && G.side.mustOpen && !op ? h('button', { class: 'btn ghost', text: 'Geri bırak', onclick: doReturn }) : null,
-      playStage && !op ? h('button', { class: 'btn', text: 'Aç', onclick: doOpen }) : null,
-      playStage && op ? h('button', { class: 'btn', text: 'İndir', onclick: doLay }) : null,
-      playStage ? h('button', { class: 'btn', text: 'At', onclick: () => (selIds.length === 1 ? doDiscard(selIds[0]) : toast('Atmak için tek bir taş seç.')) }) : null);
-    ctl.append(bar);
+    // çift / seri diz
+    root.append(h('button', { class: 'dizbtn cift', onclick: () => { const r = E.solvePairs(G.hands[seat], ok); saveLayout(seat, arrangeWithGap(r.groups, r.rest, ok)); S.sel.clear(); render(); toast(r.count + ' çift bulundu.'); } },
+      dizIcon([5, 5], [0, 0]), h('span', { text: 'Çift diz' })));
+    root.append(h('button', { class: 'dizbtn seri', onclick: () => { const r = E.solveSeri(G.hands[seat], ok); saveLayout(seat, arrangeWithGap(r.groups, r.rest, ok)); S.sel.clear(); render(); toast(r.value ? 'Bulunan seri toplamı: ' + r.value : 'Per bulunamadı.'); } },
+      dizIcon([1, 2, 3], [0, 0, 0]), h('span', { text: 'Seri diz' })));
     // ıstaka
-    const rack = h('div', { class: 'rack' });
+    const rack = h('div', { class: 'g-rack rack' });
     for (let r = 0; r < 2; r++) {
       const row = h('div', { class: 'rrow' });
       for (let c = 0; c < COLS; c++) {
