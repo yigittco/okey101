@@ -1007,6 +1007,15 @@ const E = (() => {
     for (const m of melds) G.melds.push({ ...m, id: ++mid, owner: seat });
     G.meldSeq = mid;
     logPush(G, pname(G, seat) + (type === 'cift' ? ' ' + value + ' çiftle' : ' ' + value + ' ile') + ' elini açtı.');
+    // Büyük açış: seri 150 ve üstü (ortadaki taşları sayınca 50) ya da 7 ve üstü çift → rakiplere 101 ceza
+    if (G.settings.buyukAcis && (type === 'cift' ? value >= 7 : value >= 150)) {
+      const esli = G.settings.mode === 'esli';
+      for (let o = 0; o < 4; o++) {
+        if (o === seat || (esli && o === (seat + 2) % 4)) continue;
+        addPen(G, o, 101, 'Büyük açış (' + pname(G, seat) + ')');
+      }
+      logPush(G, pname(G, seat) + ' büyük açtı: ' + (esli ? 'rakiplere' : 'diğer oyunculara') + ' 101 ceza.');
+    }
     if (G.side && G.side.mustOpen) {
       if (G.settings.yanaCeza !== false) {
         const mult = type === 'cift' ? 20 : 10;
@@ -1277,7 +1286,7 @@ if (typeof module !== 'undefined') module.exports = E;
     name: '', tables: [], code: null, table: null, tableRef: null, seats: [null, null, null, null],
     unsub: [], layouts: {}, sel: new Set(), fresh: new Set(), viewSeat: null, writing: false,
     dragging: false, pendingRender: false, overlay: null, local: false, lastTurnKey: '',
-    newCfg: { mode: 'tekli', katlamali: true, handCount: 11, yanaCeza: true, islekCeza: true },
+    newCfg: { mode: 'tekli', katlamali: true, handCount: 11, yanaCeza: true, islekCeza: true, buyukAcis: true },
   };
 
   // ---------- yardımcılar ----------
@@ -2017,7 +2026,8 @@ if (typeof module !== 'undefined') module.exports = E;
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.katlamali, onchange: (e) => { cfg.katlamali = e.target.checked; } }), 'Katlamalı (her açılış öncekinden en az 1 fazla olmalı)'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.yanaCeza, onchange: (e) => { cfg.yanaCeza = e.target.checked; } }), 'Yana el açtırma cezası (taş değeri × seri 10, çift 20)'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.islekCeza, onchange: (e) => { cfg.islekCeza = e.target.checked; } }), 'İşlek taş atma cezası (101)'),
-      h('div', { class: 'note', style: 'margin:6px 0 12px', text: 'Açılış: en az 101 ya da en az 5 çift. Okey atma 101 ceza. Açmayan 202, çiftten açanın kalanı ×2, okeyle ya da çiftten bitince cezalar ×2.' }),
+      h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.buyukAcis, onchange: (e) => { cfg.buyukAcis = e.target.checked; } }), 'Büyük açış: 150 ve üstü (ortadaki taşlarla 50) ya da 7+ çiftle açan olursa rakiplere 101 ceza'),
+      h('div', { class: 'note', style: 'margin:6px 0 12px', text: 'Açılış: en az 101 (perlerin ortadaki taşlarını sayarsan 34) ya da en az 5 çift. Okey atma 101 ceza. Açmayan 202, çiftten açanın kalanı ×2, okeyle ya da çiftten bitince cezalar ×2.' }),
       h('button', { class: 'btn wide', id: 'createbtn', text: 'Masayı aç', onclick: createTable }),
       h('button', { class: 'btn ghost wide', style: 'margin-top:8px', text: 'Tek başına dene (4 koltuk sende)', onclick: startLocal }));
     page.append(card);
@@ -2083,7 +2093,8 @@ if (typeof module !== 'undefined') module.exports = E;
         st.katlamali ? h('span', { class: 'chip', text: 'Katlamalı' }) : null,
         h('span', { class: 'chip', text: st.handCount ? st.handCount + ' el' : 'Sınırsız el' }),
         st.yanaCeza ? h('span', { class: 'chip', text: 'Yana el açtırma ×10/×20' }) : null,
-        st.islekCeza ? h('span', { class: 'chip', text: 'İşlek 101' }) : null),
+        st.islekCeza ? h('span', { class: 'chip', text: 'İşlek 101' }) : null,
+        st.buyukAcis ? h('span', { class: 'chip', text: 'Büyük açış 101' }) : null),
       seatsEl,
       st.mode === 'esli' ? h('p', { class: 'note', text: 'Karşılıklı oturanlar eş olur (A: alt-üst, B: sol-sağ).' }) : null,
       seated.length > 0 && full ? h('button', { class: 'btn wide', text: 'Oyunu başlat', onclick: startGame }) : null,
@@ -2491,6 +2502,7 @@ if (typeof module !== 'undefined') module.exports = E;
         h('li', { text: 'Soldan taş alan oyuncu elini açmamışsa o taşla aynı tur açmak zorundadır; açamazsa taşı geri bırakır.' }),
         st.yanaCeza ? h('li', { text: 'Yana el açtırma: attığın taşla yanındaki açarsa taş değeri × 10 (seri) ya da × 20 (çift) ceza yersin.' }) : null,
         h('li', { text: 'Açtıktan sonra herkesin perine işleyebilirsin. Okeyin yerine gerçek taşı koyarak okeyi alabilirsin (perde 4 renk tamamlanmalı); perin sahibi 101 ceza yer.' }),
+        st.buyukAcis ? h('li', { text: 'Büyük açış: 150 ve üstü (ortadaki taşları sayınca 50) ya da 7 ve üstü çiftle açan olursa ' + (st.mode === 'esli' ? 'rakip takımın iki oyuncusuna' : 'diğer üç oyuncuya') + ' 101 ceza yazılır.' }) : null,
         h('li', { text: 'Okey atmak 101 ceza' + (st.islekCeza ? ', işlek taş atmak 101 ceza.' : '.') }),
         h('li', { text: 'El sonu: biten −101. Açmayan 202. Açanlar elde kalan taş toplamı (çiftten açan ×2), eldeki her okey 101. Okeyle ya da çiftten bitince cezalar ×2. Elden bitiren −202, diğerleri 404.' }),
         st.mode === 'esli' ? h('li', { text: 'Eşli: karşılıklı oturanlar eş. Biri bitirirse eşi o el puan almaz. Takım puanı iki oyuncunun toplamıdır.' }) : null,
