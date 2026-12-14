@@ -2142,10 +2142,10 @@ if (typeof module !== 'undefined') module.exports = E;
     const n = (nm(s) || '?').trim();
     return h('div', { class: 'ava' + (sm ? ' sm' : ''), style: 'background:' + AVA[s % 4], text: (n[0] || '?').toLocaleUpperCase('tr-TR') });
   }
-  function rackFig(count) {
-    const f = h('div', { class: 'rfig', title: count + ' taş' });
-    for (let i = 0; i < Math.min(count, 11); i++) f.append(h('i'));
-    f.append(h('b', { text: String(count) }));
+  // Rakiplerin ıstakası: süs amaçlı, kaç taş kaldığını göstermez
+  function rackFig() {
+    const f = h('div', { class: 'rfig' });
+    for (let i = 0; i < 11; i++) f.append(h('i'));
     return f;
   }
   function seatCard(G, s, pos, me, tot) {
@@ -2161,7 +2161,7 @@ if (typeof module !== 'undefined') module.exports = E;
           op ? h('span', { class: 'op', text: op.type === 'cift' ? op.value + ' çift' : 'Açtı ' + op.value }) : 'Açmadı',
           ' · ' + tot[s]),
         team ? h('div', { class: 'pteam', text: team }) : null),
-      rackFig((G.hands[s] || []).length),
+      rackFig(),
       turn ? h('div', { class: 'pturn', text: 'Sırası' }) : null);
   }
   function pileEl(G, s, o) {
