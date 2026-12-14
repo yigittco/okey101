@@ -322,6 +322,7 @@ table.sc td.pos { color: #ffb4a6; }
 .g-strip .btn { flex: none; }
 
 .g-rack { grid-area: rack; min-width: 0; border-radius: 10px; }
+.g-rack.rack { justify-self: center; width: max-content; max-width: 100%; }
 .g-rack.rack { padding: 6px 6px 4px; border-top: 0; box-shadow: 0 4px 0 #4e2f12, 0 8px 18px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.18); background: linear-gradient(180deg, #d08a3e 0%, #a9642a 45%, #7c4518 100%); }
 .g-rack .rrow { border-bottom: 4px solid rgba(60,30,8,.55); }
 .g-rack.spect { padding: 10px; text-align: center; color: var(--muted); font-size: 13px; background: rgba(0,0,0,.25); }
@@ -1463,7 +1464,7 @@ if (typeof module !== 'undefined') module.exports = E;
     if (land) {
       side = Math.max(72, Math.min(130, Math.round(W * 0.115)));
       tw = Math.floor((W - 2 * side - 28) / COLS) - 3;
-      tw = Math.min(tw, Math.floor((H * 0.128) / 1.36));
+      tw = Math.min(tw, Math.floor((H * 0.094) / 1.36));
     } else {
       side = Math.max(62, Math.min(96, Math.round(W * 0.17)));
       tw = Math.floor((W - 16) / COLS) - 3;
