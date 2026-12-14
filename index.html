@@ -311,10 +311,13 @@ table.sc td.pos { color: #ffb4a6; }
 .deck2 .tile.back::after { display: block; }
 .dcount { position: absolute; left: 50%; top: calc(var(--ph) - 4px); transform: translateX(-50%); background: #1d5fc4; color: #fff; font-weight: 900; font-size: 12px; padding: 1px 8px; border-radius: 9px; box-shadow: 0 2px 4px rgba(0,0,0,.4); }
 
-.g-strip { grid-area: strip; display: flex; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; }
-.mecard { display: flex; align-items: center; gap: 6px; padding: 3px 8px 3px 4px; border-radius: 10px; background: rgba(0,0,0,.34); border: 2px solid transparent; flex: none; max-width: 30%; }
+.g-strip { grid-area: strip; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; }
+.g-strip.nome { grid-template-columns: 1fr; }
+.sright { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+.mecard { display: flex; align-items: center; gap: 6px; padding: 2px 10px 2px 3px; border-radius: 10px; background: rgba(0,0,0,.34); border: 2px solid transparent; flex: none; max-width: 220px; }
 .mecard > div { min-width: 0; }
-.status2 { flex: 1; min-width: 0; text-align: center; font-size: 12px; line-height: 1.25; }
+.status2 { min-width: 0; text-align: left; font-size: 12px; line-height: 1.25; }
+.g-strip.nome .status2 { text-align: center; }
 .status2 .smine { color: var(--gold); font-weight: 800; }
 .status2 .slog { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cnt2 { flex: none; font-size: 11px; color: var(--muted); background: rgba(0,0,0,.3); padding: 4px 8px; border-radius: 9px; white-space: nowrap; }
@@ -327,20 +330,21 @@ table.sc td.pos { color: #ffb4a6; }
 .g-rack.rack { padding: 6px 6px 4px; border-top: 0; box-shadow: 0 4px 0 #4e2f12, 0 8px 18px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.18); background: linear-gradient(180deg, #d08a3e 0%, #a9642a 45%, #7c4518 100%); }
 .g-rack .rrow { border-bottom: 4px solid rgba(60,30,8,.55); }
 .g-rack.spect { padding: 10px; text-align: center; color: var(--muted); font-size: 13px; background: rgba(0,0,0,.25); }
-.dizbtn { border: 0; border-radius: 12px; cursor: pointer; color: #fff; font-weight: 900; font-size: 13px; letter-spacing: .3px; text-transform: uppercase;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px 4px;
+.dizbtn { border: 0; border-radius: 10px; cursor: pointer; color: #fff; font-weight: 900; font-size: 10px; letter-spacing: .3px; text-transform: uppercase;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px;
+  align-self: center; justify-self: center; width: min(100%, 74px);
   background: linear-gradient(180deg, #2f78c4, #1b4f8c); box-shadow: 0 4px 0 #11325c, 0 6px 12px rgba(0,0,0,.4); touch-action: manipulation; }
 .dizbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #11325c; }
 .dizbtn.cift { grid-area: cift; } .dizbtn.seri { grid-area: seri; }
 .dizicon { display: flex; gap: 1px; }
-.dizicon .tile { --tw: 15px; --th: 20px; }
-.dizicon .tile .num { font-size: 11px; }
+.dizicon .tile { --tw: 12px; --th: 16px; }
+.dizicon .tile .num { font-size: 9px; }
 
 html.port .game2 {
     grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
     grid-template-rows: auto minmax(0, 1fr) auto auto auto;
     grid-template-areas: "top top top" "left table right" "cift info seri" "strip strip strip" "rack rack rack";
-  }html.port .g-tr .chip2 { display: none; }html.port .pcard.top { max-width: 48%; }html.port .g-info { flex-direction: row; gap: 14px; }html.port .gost { flex-direction: row; gap: 5px; }html.port .gost .okl2 { margin: 0; }html.port .dizbtn { flex-direction: row; font-size: 11px; padding: 6px; gap: 5px; }html.port .dizicon .tile { --tw: 12px; --th: 17px; }html.port .dizicon .tile .num { font-size: 9px; }html.port .mecard { max-width: 34%; }html.port .g-strip { flex-wrap: wrap; justify-content: center; }html.port .status2 { flex-basis: 40%; }
+  }html.port .g-tr .chip2 { display: none; }html.port .pcard.top { max-width: 48%; }html.port .g-info { flex-direction: row; gap: 14px; }html.port .gost { flex-direction: row; gap: 5px; }html.port .gost .okl2 { margin: 0; }html.port .dizbtn { flex-direction: row; font-size: 11px; padding: 6px; gap: 5px; }html.port .dizicon .tile { --tw: 12px; --th: 17px; }html.port .dizicon .tile .num { font-size: 9px; }html.port .mecard { max-width: 34%; }html.port .g-strip { display: flex; flex-wrap: wrap; justify-content: center; }html.port .status2 { flex-basis: 40%; text-align: center; }html.port .sright { flex-wrap: wrap; justify-content: center; }
 
 html.short .game2 { gap: 4px; padding-top: 4px; }html.short .pcard { padding: 4px 4px 3px; gap: 2px; }html.short .ava { width: 28px; height: 28px; font-size: 14px; }html.short .pcard.top .ava { width: 26px; height: 26px; }html.short .status2 .slog { display: none; }html.short .g-top .ib { padding: 4px 8px; }
 
@@ -1411,6 +1415,7 @@ if (typeof module !== 'undefined') module.exports = E;
     document.addEventListener('focusout', () => setTimeout(() => { applyRotation(); sizeVars(); }, 300));
     lockLandscape(true);
     document.addEventListener('pointerdown', () => lockLandscape(true), { once: true });
+    document.addEventListener('pointerdown', () => { if (S.screen !== 'home') goFull(); }, true);
     let lastW = geom().W;
     window.addEventListener('resize', () => {
       applyRotation();
@@ -1472,7 +1477,7 @@ if (typeof module !== 'undefined') module.exports = E;
     const land = W > H;
     let tw, side;
     if (land) {
-      side = Math.max(72, Math.min(130, Math.round(W * 0.115)));
+      side = Math.max(68, Math.min(120, Math.round(W * 0.1)));
       tw = Math.floor((W - 2 * side - 28) / COLS) - 3;
       tw = Math.min(tw, Math.floor((H * 0.094) / 1.36));
     } else {
@@ -1523,9 +1528,22 @@ if (typeof module !== 'undefined') module.exports = E;
     S.unsub = [];
     clearTimeout(S.loadTimer);
   }
+  // Telefonun üst çubuğu (pil, saat) ve alt tuşları oyun sırasında gizlensin
+  const TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
+  function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function goFull() {
+    if (!TOUCH || isFull()) return;
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) return;
+    try {
+      const p = req.call(el, { navigationUI: 'hide' });
+      if (p && p.then) p.then(() => lockLandscape(true)).catch(() => {});
+    } catch (e) {}
+  }
   function lockLandscape(on) {
     try {
-      if (!(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || !screen.orientation) return;
+      if (!screen.orientation || !screen.orientation.lock) return;
       if (on) screen.orientation.lock('landscape').catch(() => {});
       else screen.orientation.unlock();
     } catch (e) {}
@@ -1541,6 +1559,7 @@ if (typeof module !== 'undefined') module.exports = E;
   async function createTable() {
     if (!S.name) return toast('Önce adını yaz.');
     if (!S.db) return toast('Online bağlantı yok.');
+    goFull();
     const code = rid(5).toUpperCase();
     const T = { code, created: Date.now(), updated: Date.now(), host: S.uid, hostName: S.name, phase: 'lobby', settings: { ...S.newCfg }, v: 1 };
     try {
@@ -1550,6 +1569,7 @@ if (typeof module !== 'undefined') module.exports = E;
     setTimeout(() => claimSeat(0, S.name), 300);
   }
   function openTable(code, local) {
+    goFull();
     cleanup();
     S.local = !!local;
     S.code = code;
@@ -2264,25 +2284,25 @@ if (typeof module !== 'undefined') module.exports = E;
       else status = 'Sıra sende: bir taş at' + (G.opened[seat] ? ', istersen önce işle/indir.' : ' ya da elini aç.');
     } else status = 'Sıra: ' + nm(G.turn);
     const lastLog = (G.log || []).slice(-1)[0];
-    const strip = h('div', { class: 'g-strip' });
+    const strip = h('div', { class: 'g-strip' + (seat < 0 ? ' nome' : '') });
+    strip.append(h('div', { class: 'status2' }, h('div', { class: turnMine ? 'smine' : '', text: status }), lastLog ? h('div', { class: 'slog', text: lastLog.s }) : null));
     if (seat >= 0) {
       const op = G.opened[seat];
+      // kendi adın: ıstakanın tam üstünde
       strip.append(h('div', { class: 'mecard' + (turnMine ? ' turn' : '') }, avatarEl(seat, true),
         h('div', null, h('div', { class: 'pname', text: nm(seat) }), h('div', { class: 'pstat' },
           op ? h('span', { class: 'op', text: op.type === 'cift' ? op.value + ' çift' : 'Açtın ' + op.value }) : 'Açmadın', ' · ' + tot[seat]))));
-    }
-    strip.append(h('div', { class: 'status2' }, h('div', { class: turnMine ? 'smine' : '', text: status }), lastLog ? h('div', { class: 'slog', text: lastLog.s }) : null));
-    if (seat >= 0) {
+      const right = h('div', { class: 'sright' });
       const ev = evalBlocks(blocks(L, S.sel.size > 0), ok);
-      const op = G.opened[seat];
-      strip.append(op
+      right.append(op
         ? h('div', { class: 'cnt2' }, 'İndirilebilir ', h('b', { text: op.type === 'cift' ? ev.pairs + ' çift' : String(ev.seri) }))
         : h('div', { class: 'cnt2' }, 'Seri ', h('b', { class: ev.seri >= th.seri ? 'okk' : '', text: String(ev.seri) }), '/' + th.seri,
           ' · Çift ', h('b', { class: ev.pairs >= th.cift ? 'okk' : '', text: String(ev.pairs) }), '/' + th.cift));
-      if (playStage && G.side && G.side.mustOpen && !op) strip.append(h('button', { class: 'btn ghost sm', text: 'Geri bırak', onclick: doReturn }));
-      if (playStage && !op) strip.append(h('button', { class: 'btn sm', text: 'Aç', onclick: doOpen }));
-      if (playStage && op) strip.append(h('button', { class: 'btn sm', text: 'İndir', onclick: doLay }));
-      if (playStage) strip.append(h('button', { class: 'btn sm', text: 'At', onclick: () => (selIds.length === 1 ? doDiscard(selIds[0]) : toast('Atmak için tek bir taş seç.')) }));
+      if (playStage && G.side && G.side.mustOpen && !op) right.append(h('button', { class: 'btn ghost sm', text: 'Geri bırak', onclick: doReturn }));
+      if (playStage && !op) right.append(h('button', { class: 'btn sm', text: 'Aç', onclick: doOpen }));
+      if (playStage && op) right.append(h('button', { class: 'btn sm', text: 'İndir', onclick: doLay }));
+      if (playStage) right.append(h('button', { class: 'btn sm', text: 'At', onclick: () => (selIds.length === 1 ? doDiscard(selIds[0]) : toast('Atmak için tek bir taş seç.')) }));
+      strip.append(right);
     }
     root.append(strip);
 

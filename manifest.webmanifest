@@ -3,7 +3,7 @@
  "short_name": "101 Okey",
  "start_url": "./",
  "scope": "./",
- "display": "standalone",
+ "display": "fullscreen",
  "orientation": "landscape",
  "background_color": "#0f3f2a",
  "theme_color": "#0f3f2a",
