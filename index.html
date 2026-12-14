@@ -377,6 +377,18 @@ table.sc td.pos { color: #ffb4a6; }
   .pcard.side .rfig { padding: 2px; }
 }
 
+/* sadece yatay */
+.rotate { display: none; position: fixed; inset: 0; z-index: 200; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
+  background: radial-gradient(ellipse at 50% 35%, #1d6a47 0%, var(--felt) 50%, var(--felt2) 100%); }
+@media (orientation: portrait) { body.ingame .rotate { display: flex; } }
+.rtitle { font-size: 22px; font-weight: 900; }
+.rnote { font-size: 14px; color: var(--muted); max-width: 300px; line-height: 1.45; }
+.rnote.small { font-size: 12px; }
+.rphone { width: 64px; height: 108px; border-radius: 14px; border: 4px solid var(--ink); position: relative; animation: rturn 2.4s ease-in-out infinite; margin-bottom: 6px; }
+.rscreen { position: absolute; inset: 8px 5px; border-radius: 4px; background: linear-gradient(180deg, #d08a3e, #7c4518); }
+@keyframes rturn { 0%, 20% { transform: rotate(0deg); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .rphone { animation: none; transform: rotate(-90deg); } }
+
 #app { padding-top: env(safe-area-inset-top); }
 </style>
 </head>
@@ -1391,6 +1403,8 @@ if (typeof module !== 'undefined') module.exports = E;
     S.uid = store.get('okey101:uid');
     if (!S.uid) { S.uid = 'l-' + rid(); store.set('okey101:uid', S.uid); }
     sizeVars();
+    lockLandscape(true);
+    document.addEventListener('pointerdown', () => lockLandscape(true), { once: true });
     let lastW = window.innerWidth;
     window.addEventListener('resize', () => {
       sizeVars();
@@ -1509,7 +1523,6 @@ if (typeof module !== 'undefined') module.exports = E;
     } catch (e) {}
   }
   function goHome() {
-    lockLandscape(false);
     cleanup();
     S.screen = 'home'; S.code = null; S.table = null; S.tableRef = null; S.local = false;
     S.sel.clear(); S.overlay = null;
@@ -1560,7 +1573,6 @@ if (typeof module !== 'undefined') module.exports = E;
   }
   function onTableChange(prev, G) {
     if (G.phase === 'lobby') { S.screen = 'lobby'; render(); return; }
-    if (S.screen !== 'game') lockLandscape(true);
     S.screen = 'game';
     const ms = mySeats();
     if (G.phase === 'playing' && ms.includes(G.turn)) {
@@ -1953,6 +1965,23 @@ if (typeof module !== 'undefined') module.exports = E;
     }
     renderOverlay();
     renderConn();
+    renderRotate();
+  }
+  // Oyun sadece yatay oynanır: dik tutulunca masa yerine bu ekran çıkar.
+  function renderRotate() {
+    document.body.classList.toggle('ingame', S.screen === 'game');
+    if (document.getElementById('rotate')) return;
+    const canFull = !!(document.documentElement.requestFullscreen && screen.orientation && screen.orientation.lock);
+    document.body.append(h('div', { id: 'rotate', class: 'rotate' },
+      h('div', { class: 'rphone' }, h('div', { class: 'rscreen' })),
+      h('div', { class: 'rtitle', text: 'Telefonunu yan çevir' }),
+      h('div', { class: 'rnote', text: 'Oyun yatay ekranda oynanıyor.' }),
+      canFull ? h('button', { class: 'btn', text: 'Yatay ekrana geç', onclick: goLandscape }) : null,
+      h('div', { class: 'rnote small', text: canFull ? 'Ekran dönmüyorsa telefonunda otomatik döndürme kapalı olabilir; yukarıdaki düğme ekranı yine de yatay yapar.' : 'Ekran dönmüyorsa telefonunun otomatik döndürme ayarını aç.' })));
+  }
+  async function goLandscape() {
+    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {}
+    try { await screen.orientation.lock('landscape'); } catch (e) { toast('Telefonunu yan çevir.'); }
   }
   function header(back) {
     return h('claude-header', null,
@@ -2185,9 +2214,6 @@ if (typeof module !== 'undefined') module.exports = E;
 
     // orta: masa
     const area = h('div', { class: 'g-table tablearea' });
-    if (!store.get('okey101:tip2') && window.innerHeight > window.innerWidth)
-      area.append(h('div', { class: 'tip2' }, h('span', { text: 'Telefonu yan çevirirsen masa daha rahat görünür.' }),
-        h('button', { text: '✕', onclick: () => { store.set('okey101:tip2', '1'); render(); } })));
     if (!G.melds.length) area.append(h('div', { class: 'tempty', text: 'Henüz açan yok · seri en az ' + th.seri + ' ya da en az ' + th.cift + ' çift' }));
     for (let k = 0; k < 4; k++) {
       const s = (me + k) % 4;
