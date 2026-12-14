@@ -260,7 +260,9 @@ table.sc td.pos { color: #ffb4a6; }
 function FireDB(opts) {
   const cfg = { databaseURL: opts.url };
   if (opts.apiKey) Object.assign(cfg, { apiKey: opts.apiKey, projectId: opts.projectId, authDomain: opts.projectId + '.firebaseapp.com' });
-  const app = firebase.initializeApp(cfg, 'okey101');
+  // ?yeni-oyuncu: aynı telefonda ikinci bir oyuncu gibi açmak için ayrı, geçici bir kimlik
+  const guest = /[?&]yeni-oyuncu/.test(location.search);
+  const app = firebase.initializeApp(cfg, guest ? 'okey101-g' + Math.random().toString(36).slice(2, 8) : 'okey101');
   const db = firebase.database(app);
   const NS = opts.ns || 'okey101';
   const statusSubs = new Set();
@@ -275,7 +277,7 @@ function FireDB(opts) {
     if (!opts.apiKey) return null;
     const auth = firebase.auth(app);
     try {
-      if (/[?&]yeni-oyuncu/.test(location.search)) await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+      if (guest) await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
     } catch (e) {}
     for (let i = 0; ; i++) {
       try {
