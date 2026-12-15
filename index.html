@@ -367,6 +367,26 @@ html.port .pcard.side .rfig i:nth-child(n+6) { display: none; }html.port .pcard.
 .tile.okeyback::after { display: none; }
 .tile.okeyback .jstar { color: #b06f00; font-size: calc(var(--th) * .46); line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
 
+/* sohbet */
+.chatbtn { position: relative; }
+.cbadge { position: absolute; top: -6px; right: -6px; background: #e5483b; color: #fff; font-size: 11px; font-weight: 900; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+.chatpanel { position: absolute; left: 0; top: 0; bottom: 0; width: min(340px, 48%); z-index: 45; background: #0b2a1d; border-right: 1px solid rgba(255,255,255,.12); box-shadow: 8px 0 28px rgba(0,0,0,.5); display: flex; flex-direction: column; color: #fff; }
+.chathead { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 6px; font-size: 15px; }
+.chatin { display: flex; gap: 6px; padding: 0 10px 8px; }
+.chatin input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font-size: 16px; outline: none; }
+.chatin input:focus { border-color: var(--gold); }
+.chatquick { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 10px 8px; }
+.qbtn { border: 0; border-radius: 14px; padding: 5px 10px; background: rgba(255,255,255,.12); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+.chatlist { flex: 1; min-height: 0; overflow-y: auto; padding: 2px 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.cmsg { background: rgba(255,255,255,.08); border-radius: 10px; padding: 6px 9px; }
+.cmsg.mine { background: rgba(240,165,0,.18); }
+.cmeta { display: flex; justify-content: space-between; gap: 8px; }
+.cname { font-weight: 800; font-size: 12px; }
+.ctime { font-size: 11px; opacity: .6; }
+.ctext { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; margin-top: 2px; }
+.cempty { font-size: 13px; opacity: .7; padding: 8px 0; }
+.chathead .ib { border: 0; border-radius: 8px; width: 32px; height: 32px; background: rgba(255,255,255,.12); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+
 #app { padding-top: env(safe-area-inset-top); }
 </style>
 </head>
@@ -1428,18 +1448,22 @@ if (typeof module !== 'undefined') module.exports = E;
     if (!S.uid) { S.uid = 'l-' + rid(); store.set('okey101:uid', S.uid); }
     applyRotation();
     sizeVars();
-    document.addEventListener('focusout', () => setTimeout(() => { applyRotation(); sizeVars(); }, 300));
+
     lockLandscape(true);
     document.addEventListener('pointerdown', () => lockLandscape(true), { once: true });
     document.addEventListener('pointerdown', () => { if (S.screen !== 'home') goFull(); }, true);
     let lastW = geom().W;
-    window.addEventListener('resize', () => {
+    const onResize = () => {
+      // Klavye açıkken (isim ya da sohbet yazarken) hiçbir şeyi yeniden kurma, yoksa yazı alanı kapanır.
+      const ae = document.activeElement;
+      if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
       applyRotation();
       sizeVars();
-      // Klavye açılınca yükseklik değişir: o zaman sayfayı yeniden kurma, yoksa yazı alanı kapanır.
       const w = geom().W;
       if (w !== lastW) { lastW = w; if (S.screen === 'game') render(); }
-    });
+    };
+    window.addEventListener('resize', onResize);
+    document.addEventListener('focusout', () => setTimeout(onResize, 300));
     render();
     if (STANDALONE) {
       S.canWrite = true;
@@ -1532,7 +1556,7 @@ if (typeof module !== 'undefined') module.exports = E;
           if (STANDALONE && !S.cleaned) {
             S.cleaned = true;
             const old = S.tables.filter((t) => t.code && Date.now() - (t.updated || t.created || 0) > 7 * 864e5);
-            (async () => { for (const t of old) { try { for (let i = 0; i < 4; i++) await S.db.doc('masalar/' + t.code + '/koltuklar/' + i).delete(); await S.db.doc('masalar/' + t.code).delete(); } catch (e) {} } })();
+            (async () => { for (const t of old) { try { await wipeTable(S.db, t.code); } catch (e) {} } })();
           }
           if (S.screen === 'home') render();
         },
@@ -1564,7 +1588,92 @@ if (typeof module !== 'undefined') module.exports = E;
       else screen.orientation.unlock();
     } catch (e) {}
   }
+  // ---------- sohbet ----------
+  const QUICK = ['Selam 👋', 'Hadi!', 'Güzel oyun', 'Şansa bak 😅', '😂', '👏'];
+  function watchChat(db, code) {
+    S.chat = []; S.chatIds = new Set(); S.chatUnread = 0;
+    let first = true;
+    S.unsub.push(db.collection('masalar/' + code + '/sohbet').onSnapshot((qs) => {
+      const msgs = qs.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).filter((m) => typeof m.text === 'string').sort((a, b) => (a.t || 0) - (b.t || 0));
+      const fresh = msgs.filter((m) => !S.chatIds.has(m.id));
+      msgs.forEach((m) => S.chatIds.add(m.id));
+      S.chat = msgs.slice(-60);
+      if (!first) {
+        const others = fresh.filter((m) => m.uid !== S.uid);
+        if (others.length && !S.chatOpen) {
+          S.chatUnread += others.length;
+          const m = others[others.length - 1];
+          toast((m.name || 'Oyuncu') + ': ' + m.text, 3500);
+        }
+      }
+      first = false;
+      fillChat(); updateChatBadge();
+    }, () => {}));
+  }
+  async function sendChat(text) {
+    text = String(text || '').trim().slice(0, 200);
+    if (!text || !S.code) return;
+    const db = activeDb();
+    try {
+      await db.collection('masalar/' + S.code + '/sohbet').doc().set({ uid: S.uid, name: S.name || 'Oyuncu', text, t: Date.now() });
+      const extra = (S.chat || []).length + 1 - 60;
+      if (extra > 0) for (const m of S.chat.slice(0, extra)) db.doc('masalar/' + S.code + '/sohbet/' + m.id).delete().catch(() => {});
+    } catch (e) { toast('Mesaj gönderilemedi: ' + errText(e), 4000); }
+  }
+  function hhmm(t) { const d = new Date(t || Date.now()); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function openChat() {
+    S.chatOpen = true; S.chatUnread = 0; updateChatBadge();
+    if (!document.getElementById('chatpanel')) {
+      const input = h('input', { type: 'text', maxlength: '200', placeholder: 'Mesaj yaz…', enterkeyhint: 'send', autocomplete: 'off' });
+      const send = () => { const v = input.value; input.value = ''; sendChat(v); };
+      input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+      STAGE().append(h('div', { id: 'chatpanel', class: 'chatpanel' },
+        h('div', { class: 'chathead' }, h('b', { text: '💬 Sohbet' }), h('button', { class: 'ib', text: '✕', 'aria-label': 'Sohbeti kapat', onclick: closeChat })),
+        h('div', { class: 'chatin' }, input, h('button', { class: 'btn sm', text: 'Gönder', onclick: send })),
+        h('div', { class: 'chatquick' }, QUICK.map((q) => h('button', { class: 'qbtn', text: q, onclick: () => sendChat(q) }))),
+        h('div', { class: 'chatlist', id: 'chatlist' })));
+    }
+    fillChat();
+  }
+  function closeChat() {
+    S.chatOpen = false;
+    const p = document.getElementById('chatpanel');
+    if (p) p.remove();
+    updateChatBadge();
+  }
+  function fillChat() {
+    const list = document.getElementById('chatlist');
+    if (!list) return;
+    const msgs = (S.chat || []).slice().reverse(); // en yeni en üstte, yazı kutusunun hemen altında
+    list.replaceChildren(...(msgs.length
+      ? msgs.map((m) => h('div', { class: 'cmsg' + (m.uid === S.uid ? ' mine' : '') },
+          h('div', { class: 'cmeta' }, h('span', { class: 'cname', text: m.uid === S.uid ? 'Sen' : (m.name || 'Oyuncu') }), h('span', { class: 'ctime', text: hhmm(m.t) })),
+          h('div', { class: 'ctext', text: m.text })))
+      : [h('div', { class: 'cempty', text: 'Henüz mesaj yok. İlk mesajı sen yaz!' })]));
+  }
+  function updateChatBadge() {
+    document.querySelectorAll('.chatbtn .cbadge').forEach((b) => {
+      const n = S.chatOpen ? 0 : (S.chatUnread || 0);
+      b.textContent = n > 9 ? '9+' : String(n);
+      b.style.display = n ? '' : 'none';
+    });
+  }
+  function chatBtn(cls, label) {
+    const n = S.chatOpen ? 0 : (S.chatUnread || 0);
+    return h('button', { class: cls + ' chatbtn', 'aria-label': 'Sohbet', onclick: () => (S.chatOpen ? closeChat() : openChat()) },
+      label, h('span', { class: 'cbadge', text: n > 9 ? '9+' : String(n), style: n ? '' : 'display:none' }));
+  }
+  // Masa kapanınca koltuklar, sohbet ve masa silinir
+  async function wipeTable(db, code) {
+    try {
+      const qs = await db.collection('masalar/' + code + '/sohbet').get();
+      await Promise.all(qs.docs.map((d) => db.doc('masalar/' + code + '/sohbet/' + d.id).delete().catch(() => {})));
+    } catch (e) {}
+    for (let i = 0; i < 4; i++) await db.doc('masalar/' + code + '/koltuklar/' + i).delete();
+    await db.doc('masalar/' + code).delete();
+  }
   function goHome() {
+    closeChat();
     cleanup();
     S.screen = 'home'; S.code = null; S.table = null; S.tableRef = null; S.local = false;
     S.sel.clear(); S.overlay = null;
@@ -1607,6 +1716,7 @@ if (typeof module !== 'undefined') module.exports = E;
       S.server = d;
       onTableChange(prev, d);
     }, (e) => { toast(errText(e), 5000); }));
+    watchChat(db, code);
     S.unsub.push(db.collection('masalar/' + code + '/koltuklar').onSnapshot((qs) => {
       const seats = [null, null, null, null];
       for (const d of qs.docs) { const i = +d.id; if (i >= 0 && i < 4 && d.data().uid) seats[i] = d.data(); }
@@ -1669,18 +1779,14 @@ if (typeof module !== 'undefined') module.exports = E;
   async function closeTable() {
     if (!(await confirmBox('Masa ve puanlar silinsin mi?', 'Masayı kapat'))) return;
     const db = activeDb();
-    try {
-      for (let i = 0; i < 4; i++) await db.doc('masalar/' + S.code + '/koltuklar/' + i).delete();
-      await db.doc('masalar/' + S.code).delete();
-    } catch (e) { return toast(errText(e), 5000); }
+    try { await wipeTable(db, S.code); } catch (e) { return toast(errText(e), 5000); }
     goHome();
   }
   // Ana sayfadaki listeden masa kapatma
   async function closeByCode(t) {
     if (!(await confirmBox('“' + (t.hostName || 'Biri') + ' masası” kapatılsın mı? Masadaki herkes ana sayfaya döner, puanlar silinir.', 'Masayı kapat'))) return;
     try {
-      for (let i = 0; i < 4; i++) await S.db.doc('masalar/' + t.code + '/koltuklar/' + i).delete();
-      await S.db.doc('masalar/' + t.code).delete();
+      await wipeTable(S.db, t.code);
       toast('Masa kapatıldı.');
     } catch (e) {
       toast('Masa kapatılamadı: ' + errText(e), 5000);
@@ -2151,6 +2257,7 @@ if (typeof module !== 'undefined') module.exports = E;
       seated.length > 0 && full ? h('button', { class: 'btn wide', text: 'Oyunu başlat', onclick: startGame }) : null,
       seated.length > 0 && !full ? h('p', { class: 'note', text: 'Arkadaşların bu sayfayı açıp ana sayfadaki masa listesinden bu masaya girince oturabilir. Denemek istersen boş koltuklara kendin de oturabilirsin.' }) : null,
       !seated.length ? h('p', { class: 'note', text: 'Oynamak için boş bir koltuğa dokun.' }) : null,
+      chatBtn('btn ghost wide', '💬 Sohbet'),
       (T.host === S.uid || STANDALONE) ? h('button', { class: 'btn ghost wide', style: 'margin-top:18px', text: 'Masayı kapat', onclick: closeTable }) : null].filter(Boolean));
     out.push(page);
     return out;
@@ -2239,6 +2346,7 @@ if (typeof module !== 'undefined') module.exports = E;
         h('button', { class: 'ib', text: '☰', 'aria-label': 'Menü', onclick: () => { S.overlay = 'menu'; renderOverlay(); } }),
         h('span', { class: 'elinfo' }, 'El ', h('b', { text: G.handNo + (st.handCount ? '/' + st.handCount : '') })),
         h('button', { class: 'ib', text: 'Puan', onclick: () => { S.overlay = 'scores'; renderOverlay(); } }),
+        chatBtn('ib', '💬'),
         ms.length > 1 ? h('button', { class: 'ib', text: '⇄', title: 'Koltuk değiştir', onclick: () => { const i = ms.indexOf(me); S.viewSeat = ms[(i + 1) % ms.length]; S.sel.clear(); render(); } }) : null),
       seatCard(G, top, 'top', me, tot),
       h('div', { class: 'g-tr' },
