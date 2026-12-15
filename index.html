@@ -1482,6 +1482,7 @@ if (typeof module !== 'undefined') module.exports = E;
       try {
         S.db = window.OKEY_FB ? FireDB(window.OKEY_FB) : MqttDB(window.OKEY_MQTT);
         if (window.OKEY_FB) watchTables();
+        watchQuick();
         S.db.onStatus((st) => {
           if (S.db.currentUid && S.db.currentUid()) { S.uid = S.db.currentUid(); if (window.OKEY_FB) store.set('okey101:fbuid', S.uid); }
           const prev = S.conn;
@@ -1656,18 +1657,43 @@ if (typeof module !== 'undefined') module.exports = E;
       STAGE().append(h('div', { id: 'chatpanel', class: 'chatpanel' },
         h('div', { class: 'chathead' }, h('b', { text: '💬 Sohbet' }), h('button', { class: 'ib', text: '✕', 'aria-label': 'Sohbeti kapat', onclick: closeChat })),
         h('div', { class: 'chatin' }, input, h('button', { class: 'btn sm', text: 'Gönder', onclick: send }),
-          h('button', { class: 'btn ghost sm qadd', text: '+', title: 'Yazdığını hızlı mesajlara ekle', 'aria-label': 'Hızlı mesajlara ekle', onclick: () => addQuick(input) })),
+          h('button', { class: 'btn ghost sm qadd', text: '+', title: 'Yazdığını herkesin hızlı mesajlarına ekle', 'aria-label': 'Hızlı mesajlara ekle', onclick: () => addQuick(input) })),
         h('div', { class: 'chatquick', id: 'chatquick' }),
         h('div', { class: 'chatlist', id: 'chatlist' })));
     }
     fillQuick();
     fillChat();
   }
-  // Kendi hızlı mesajların (bu telefonda saklanır)
+  // Ortak hızlı mesajlar: biri eklerse herkesin listesinde çıkar (veritabanında 'hizli' altında durur)
   function myQuick() { const a = store.getJ('okey101:quick'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x) : []; }
-  function addQuick(input) {
+  function watchQuick() {
+    if (!S.db || S.unsubQuick) return;
+    try {
+      S.unsubQuick = S.db.collection('hizli').onSnapshot((qs) => {
+        S.quick = qs.docs.map((d) => ({ id: d.id, ...(d.data() || {}) })).filter((q) => typeof q.text === 'string' && q.text).sort((a, b) => (a.t || 0) - (b.t || 0));
+        S.quickLoaded = true;
+        // daha önce sadece bu telefona eklenenleri ortak listeye taşı
+        const old = myQuick();
+        if (old.length) {
+          store.setJ('okey101:quick', []);
+          for (const v of old) if (!S.quick.some((q) => q.text === v)) S.db.collection('hizli').doc().set({ text: v, t: Date.now(), by: S.name || '' }).catch(() => {});
+        }
+        fillQuick();
+      }, () => {});
+    } catch (e) {}
+  }
+  const shared = () => !!(S.db && S.quickLoaded);
+  async function addQuick(input) {
     const v = String(input.value || '').trim().slice(0, 40);
     if (!v) return toast('Önce yazı kutusuna eklemek istediğin mesajı yaz, sonra + düğmesine bas.', 4000);
+    if (shared()) {
+      if (S.quick.some((q) => q.text === v)) return toast('Bu mesaj zaten listede.');
+      if (S.quick.length >= 30) return toast('Ortak listede en fazla 30 mesaj olabilir. Önce birini sil.', 4000);
+      try { await S.db.collection('hizli').doc().set({ text: v, t: Date.now(), by: S.name || '' }); } catch (e) { return toast('Eklenemedi: ' + errText(e), 4000); }
+      input.value = '';
+      toast('Herkesin hızlı mesajlarına eklendi.');
+      return;
+    }
     const a = myQuick().filter((x) => x !== v);
     a.push(v);
     store.setJ('okey101:quick', a.slice(-12));
@@ -1675,15 +1701,23 @@ if (typeof module !== 'undefined') module.exports = E;
     fillQuick();
     toast('Hızlı mesajlara eklendi.');
   }
-  function delQuick(v) { store.setJ('okey101:quick', myQuick().filter((x) => x !== v)); fillQuick(); }
+  async function delQuick(q) {
+    if (typeof q === 'string') { store.setJ('okey101:quick', myQuick().filter((x) => x !== q)); return fillQuick(); }
+    if (!(await confirmBox('“' + q.text + '” herkesin listesinden silinsin mi?', 'Sil'))) return;
+    try { await S.db.doc('hizli/' + q.id).delete(); } catch (e) { toast('Silinemedi: ' + errText(e), 4000); }
+  }
   function fillQuick() {
     const row = document.getElementById('chatquick');
     if (!row) return;
+    const extra = shared() ? S.quick : myQuick();
     row.replaceChildren(
       ...QUICK.map((q) => h('button', { class: 'qbtn', text: q, onclick: () => sendChat(q) })),
-      ...myQuick().map((q) => h('span', { class: 'qwrap' },
-        h('button', { class: 'qbtn mine', text: q, onclick: () => sendChat(q) }),
-        h('button', { class: 'qdel', text: '×', 'aria-label': 'Sil', onclick: () => delQuick(q) }))));
+      ...extra.map((q) => {
+        const text = typeof q === 'string' ? q : q.text;
+        return h('span', { class: 'qwrap' },
+          h('button', { class: 'qbtn mine', text, onclick: () => sendChat(text) }),
+          h('button', { class: 'qdel', text: '×', 'aria-label': 'Sil', onclick: () => delQuick(q) }));
+      }));
   }
   function closeChat() {
     S.chatOpen = false;
