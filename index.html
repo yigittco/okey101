@@ -14,6 +14,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
+html, body { background: #0f3f2a; }
 @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -392,10 +393,7 @@ html.port .pcard.side .rfig i:nth-child(n+6) { display: none; }html.port .pcard.
 </head>
 <body>
 <div id="stage"><div id="app"></div></div>
-<script>window.OKEY_FB = {"url": "https://okey101-f19b8-default-rtdb.europe-west1.firebasedatabase.app", "ns": "okey101", "apiKey": "AIzaSyCzABZkDzGG6Vjhyg3CMMuApM9eUGdMgv4", "projectId": "okey101-f19b8"};</script>
-<script src="firebase-app-compat.js"></script>
-<script src="firebase-auth-compat.js"></script>
-<script src="firebase-database-compat.js"></script>
+<script>window.OKEY_FB = {"url": "https://okey101-f19b8-default-rtdb.europe-west1.firebasedatabase.app", "ns": "okey101", "apiKey": "AIzaSyCzABZkDzGG6Vjhyg3CMMuApM9eUGdMgv4", "projectId": "okey101-f19b8"}; window.OKEY_LIBS = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-database-compat.js"];</script>
 <script>
 // ===================== FIREBASE DEPOSU (Claude dışı sürüm) =====================
 // Oyunun kullandığı db arayüzünü Firebase Realtime Database ile sağlar.
@@ -1467,6 +1465,8 @@ if (typeof module !== 'undefined') module.exports = E;
     render();
     if (STANDALONE) {
       S.canWrite = true;
+      // Ekran önce açılsın; bağlantı kütüphaneleri arkadan yüklensin (açılışta donma olmasın)
+      try { await loadLibs(window.OKEY_LIBS || []); } catch (e) { S.conn = 'none'; render(); toast('Bağlantı kurulamadı. İnternetini kontrol edip uygulamayı yeniden aç.', 6000); return; }
       try {
         S.db = window.OKEY_FB ? FireDB(window.OKEY_FB) : MqttDB(window.OKEY_MQTT);
         S.db.onStatus((st) => {
@@ -1504,6 +1504,14 @@ if (typeof module !== 'undefined') module.exports = E;
       watchTables();
     } else S.conn = 'none';
     render();
+  }
+  function loadLibs(list) {
+    return list.reduce((p, src) => p.then(() => new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = src; sc.async = false;
+      sc.onload = res; sc.onerror = rej;
+      document.head.append(sc);
+    })), new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))));
   }
   function renderConn() {
     let b = document.getElementById('connbar');
