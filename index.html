@@ -2346,10 +2346,10 @@ if (typeof module !== 'undefined') module.exports = E;
         h('button', { class: 'ib', text: '☰', 'aria-label': 'Menü', onclick: () => { S.overlay = 'menu'; renderOverlay(); } }),
         h('span', { class: 'elinfo' }, 'El ', h('b', { text: G.handNo + (st.handCount ? '/' + st.handCount : '') })),
         h('button', { class: 'ib', text: 'Puan', onclick: () => { S.overlay = 'scores'; renderOverlay(); } }),
-        chatBtn('ib', '💬'),
         ms.length > 1 ? h('button', { class: 'ib', text: '⇄', title: 'Koltuk değiştir', onclick: () => { const i = ms.indexOf(me); S.viewSeat = ms[(i + 1) % ms.length]; S.sel.clear(); render(); } }) : null),
       seatCard(G, top, 'top', me, tot),
       h('div', { class: 'g-tr' },
+        chatBtn('ib', '💬'),
         h('span', { class: 'chip2', text: st.mode === 'esli' ? 'Eşli' : 'Tekli' }),
         h('span', { class: 'chip2', text: st.katlamali ? 'Katlamalı' : 'Katlamasız' }))));
 
