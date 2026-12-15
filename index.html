@@ -1447,8 +1447,6 @@ if (typeof module !== 'undefined') module.exports = E;
     applyRotation();
     sizeVars();
 
-    lockLandscape(true);
-    document.addEventListener('pointerdown', () => lockLandscape(true), { once: true });
     document.addEventListener('pointerdown', () => { if (S.screen !== 'home') goFull(); }, true);
     let lastW = geom().W;
     const onResize = () => {
@@ -1580,13 +1578,15 @@ if (typeof module !== 'undefined') module.exports = E;
   const TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
   function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function goFull() {
-    if (!TOUCH || isFull()) return;
+    // Uygulama zaten tam ekran açıldıysa (ana ekran simgesinden) tekrar tam ekran isteme:
+    // istek/çıkış sırasında telefon çubukları beyaz olarak geri geliyordu.
+    if (!TOUCH || isFull() || (window.matchMedia && matchMedia('(display-mode: fullscreen)').matches)) return;
     const el = document.documentElement;
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
     if (!req) return;
     try {
       const p = req.call(el, { navigationUI: 'hide' });
-      if (p && p.then) p.then(() => lockLandscape(true)).catch(() => {});
+      if (p && p.catch) p.catch(() => {});
     } catch (e) {}
   }
   function lockLandscape(on) {
