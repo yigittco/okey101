@@ -129,6 +129,7 @@ select option { color: #111; }
 .tile.c0 { color: var(--c0); } .tile.c1 { color: var(--c1); } .tile.c2 { color: var(--c2); } .tile.c3 { color: var(--c3); }
 .tile .badge { position: absolute; top: -3px; right: -3px; font-size: calc(var(--tw) * .42); line-height: 1; min-width: calc(var(--tw) * .48); height: calc(var(--tw) * .48); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; }
 .tile .badge.star { background: #f0a500; box-shadow: 0 0 0 1.5px #fff; }
+.tile .badge.gbadge { background: #2f7de1; color: #fff; font-weight: 900; font-size: calc(var(--tw) * .3); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 1.5px #fff; }
 .tile .badge.clover { background: #2a8f4f; box-shadow: 0 0 0 1.5px #fff; }
 .tile.back { background: linear-gradient(160deg, #f3e3b4, #d8c08a); }
 .tile.back::after { display: none; }
@@ -360,7 +361,6 @@ html.port .pcard.side .rfig i:nth-child(n+6) { display: none; }html.port .pcard.
 
 
 
-.gost.used > .tile { opacity: .35; }
 
 #app { padding-top: env(safe-area-inset-top); }
 </style>
@@ -645,16 +645,17 @@ const E = (() => {
     c.sort((a, b) => meldValue(b) - meldValue(a));
     return c[0];
   }
-  // Göstergenin eşi: elindeki bu taş, çift açarken/indirirken göstergeyle çift sayılır
+  // Göstergenin eşi: elindeki bu taş, çift açarken/indirirken herhangi bir taşla çift sayılır
   function isTwin(G, id) {
     if (!G || !G.settings || !G.settings.gostergeCift || G.indUsed != null || G.indicator == null || id === G.indicator) return false;
     const a = base(id), b = base(G.indicator);
     return !!(a && b && a.c === b.c && a.n === b.n);
   }
-  function pairOf(ids, ok) {
+  function pairOf(ids, ok, G) {
     if (ids.length !== 2) return null;
     const a = eff(ids[0], ok), b = eff(ids[1], ok);
     if (!a || !b || (a.c === b.c && a.n === b.n)) return { type: 'pair', tiles: ids.slice() };
+    if (G && (isTwin(G, ids[0]) || isTwin(G, ids[1]))) return { type: 'pair', tiles: ids.slice() };
     return null;
   }
 
@@ -820,7 +821,7 @@ const E = (() => {
     const jok = [];
     for (const id of hand) {
       const e = eff(id, ok);
-      if (!e) {
+      if (!e || isTwin(G, id)) {
         jok.push(id);
         continue;
       }
@@ -833,8 +834,6 @@ const E = (() => {
       if (ids.length >= 2) groups.push([ids[0], ids[1]]);
       else singles.push(ids[0]);
     }
-    const tw = singles.findIndex((id) => isTwin(G, id));
-    if (tw >= 0) groups.push(singles.splice(tw, 1));
     singles.sort((a, b) => faceVal(b, ok) - faceVal(a, ok));
     while (jok.length && singles.length) groups.push([singles.shift(), jok.pop()]);
     while (jok.length >= 2) groups.push([jok.pop(), jok.pop()]);
@@ -999,9 +998,7 @@ const E = (() => {
     const th = thresholds(G0);
     let melds, value;
     if (route === 'cift') {
-      const tw = twinPairs(G0, groups);
-      if (tw.err) return fail(tw.err);
-      melds = groups.map((g) => (g.length === 1 ? { type: 'pair', tiles: [g[0], G0.indicator] } : pairOf(g, ok)));
+      melds = groups.map((g) => pairOf(g, ok, G0));
       if (melds.some((m) => !m)) return fail('Seçili gruplardan biri çift değil.');
       value = melds.length;
       if (value < th.cift) return fail('Çiftten açmak için en az ' + th.cift + ' çift gerekir (sende ' + value + ').');
@@ -1016,7 +1013,7 @@ const E = (() => {
       return fail('Soldan aldığın taşı açtığın perlerin içinde kullanmalısın.');
     const G = clone(G0);
     const type = route === 'cift' ? 'cift' : 'seri';
-    if (type === 'cift' && groups.some((g) => g.length === 1)) { G.indUsed = seat; logPush(G, pname(G, seat) + ' göstergeyi gösterip çift yaptı.'); }
+    if (type === 'cift' && all.some((id) => isTwin(G0, id))) { G.indUsed = seat; logPush(G, pname(G, seat) + ' göstergeyi gösterip çiftte kullandı.'); }
     G.opened[seat] = { type, value };
     if (value > G.maxOpen[type]) G.maxOpen[type] = value;
     G.turnOpened = true;
@@ -1047,13 +1044,6 @@ const E = (() => {
     }
     return { ok: true, G };
   }
-  // Tek taşlık grup: sadece göstergenin eşi olabilir (göstergeyle çift olur)
-  function twinPairs(G0, groups) {
-    const singles = groups.filter((g) => g.length === 1);
-    if (!singles.length) return {};
-    if (singles.length > 1 || !isTwin(G0, singles[0][0])) return { err: 'Seçili gruplardan biri çift değil.' };
-    return {};
-  }
   function lay(G0, seat, groups) {
     const e = mustTurn(G0, seat, 'play');
     if (e) return fail(e);
@@ -1063,13 +1053,12 @@ const E = (() => {
     const ce = checkOwned(G0, seat, groups);
     if (ce) return fail(ce);
     const ok = G0.okey;
-    if (op.type === 'cift') { const tw = twinPairs(G0, groups); if (tw.err) return fail(tw.err); }
-    const melds = groups.map((g) => (op.type === 'cift' ? (g.length === 1 ? { type: 'pair', tiles: [g[0], G0.indicator] } : pairOf(g, ok)) : analyzeMeld(g, ok)));
+    const melds = groups.map((g) => (op.type === 'cift' ? pairOf(g, ok, G0) : analyzeMeld(g, ok)));
     if (melds.some((m) => !m))
       return fail(op.type === 'cift' ? 'Çiftten açtığın için sadece çift indirebilirsin.' : 'Seçili gruplardan biri geçerli bir per değil.');
     const G = clone(G0);
     const all = groups.flat();
-    if (op.type === 'cift' && groups.some((g) => g.length === 1)) { G.indUsed = seat; logPush(G, pname(G, seat) + ' göstergeyi gösterip çift yaptı.'); }
+    if (op.type === 'cift' && all.some((id) => isTwin(G0, id))) { G.indUsed = seat; logPush(G, pname(G, seat) + ' göstergeyi gösterip çiftte kullandı.'); }
     G.hands[seat] = G.hands[seat].filter((id) => !all.includes(id));
     let mid = G.meldSeq || 0;
     for (const m of melds) G.melds.push({ ...m, id: ++mid, owner: seat });
@@ -1846,11 +1835,9 @@ if (typeof module !== 'undefined') module.exports = E;
     return out;
   }
   function evalBlocks(bl, ok, G = S.table) {
-    let seri = 0, pairs = 0, bad = 0, twin = false;
+    let seri = 0, pairs = 0, bad = 0;
     const seriG = [], pairG = [];
     for (const b of bl) {
-      // göstergenin eşi tek başına durursa göstergeyle bir çift sayılır
-      if (b.length === 1 && !twin && E.isTwin(G, b[0])) { twin = true; pairs++; pairG.push([b[0]]); continue; }
       if (b.length >= 3) {
         const m = E.analyzeMeld(b, ok);
         if (m) { seri += E.meldValue(m); seriG.push(b); continue; }
@@ -1858,7 +1845,7 @@ if (typeof module !== 'undefined') module.exports = E;
       if (b.length >= 2 && b.length % 2 === 0) {
         const ps = [];
         for (let i = 0; i < b.length; i += 2) ps.push([b[i], b[i + 1]]);
-        if (ps.every((p) => E.pairOf(p, ok))) { pairs += ps.length; pairG.push(...ps); continue; }
+        if (ps.every((p) => E.pairOf(p, ok, G))) { pairs += ps.length; pairG.push(...ps); continue; }
       }
       if (b.length >= 2) bad++;
     }
@@ -2076,7 +2063,7 @@ if (typeof module !== 'undefined') module.exports = E;
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.katlamali, onchange: (e) => { cfg.katlamali = e.target.checked; } }), 'Katlamalı (her açılış öncekinden en az 1 fazla olmalı)'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.yanaCeza, onchange: (e) => { cfg.yanaCeza = e.target.checked; } }), 'Yana el açtırma cezası (taş değeri × seri 10, çift 20)'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.islekCeza, onchange: (e) => { cfg.islekCeza = e.target.checked; } }), 'İşlek taş atma cezası (101)'),
-      h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.gostergeCift, onchange: (e) => { cfg.gostergeCift = e.target.checked; } }), 'Göstergeyle çift: göstergenin aynısı elinde olan, çift açarken göstergeyle çift yapabilir'),
+      h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.gostergeCift, onchange: (e) => { cfg.gostergeCift = e.target.checked; } }), 'Göstergeyle çift: göstergenin aynısı elinde olan, çift açarken o taşı herhangi bir taşla çift yapabilir'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.buyukAcis, onchange: (e) => { cfg.buyukAcis = e.target.checked; } }), 'Büyük açış: 150 ve üstü (ortadaki taşlarla 50) ya da 7+ çiftle açan olursa rakiplere 101 ceza'),
       h('div', { class: 'note', style: 'margin:6px 0 12px', text: 'Açılış: en az 101 (perlerin ortadaki taşlarını sayarsan 34) ya da en az 5 çift. Okey atma 101 ceza. Açmayan 202, çiftten açanın kalanı ×2, okeyle ya da çiftten bitince cezalar ×2.' }),
       h('button', { class: 'btn wide', id: 'createbtn', text: 'Masayı aç', onclick: createTable }),
@@ -2285,7 +2272,7 @@ if (typeof module !== 'undefined') module.exports = E;
 
     // gösterge ve deste
     root.append(h('div', { class: 'g-info' },
-      h('div', { class: 'gost' + (G.indUsed != null ? ' used' : '') }, h('span', { class: 'cap', text: G.indUsed != null ? 'Gösterge (çiftte)' : 'Gösterge' }), G.indicator !== undefined ? tileEl(G.indicator, ok, 'pt') : null,
+      h('div', { class: 'gost' }, h('span', { class: 'cap', text: G.indUsed != null ? 'Gösterge (gösterildi)' : 'Gösterge' }), G.indicator !== undefined ? tileEl(G.indicator, ok, 'pt') : null,
         h('span', { class: 'okl2' }, 'okey ', tileEl(ok.c * 13 + ok.n - 1, ok, 'tiny'))),
       h('div', { class: 'deck2' + (canDraw ? ' act' : ''), onclick: canDraw ? () => doDraw() : null },
         h('div', { class: 'tile back pt' }),
@@ -2347,6 +2334,7 @@ if (typeof module !== 'undefined') module.exports = E;
         const slot = h('div', { class: 'slot', dataset: { slot: k } });
         if (id !== null) {
           const t = tileEl(id, ok, (S.sel.has(id) ? 'sel ' : '') + (S.fresh.has(id) ? 'fresh' : ''));
+          if (E.isTwin(G, id)) { t.classList.add('twin'); t.title = 'Göstergenin eşi: çiftte istediğin taşla çift olur'; t.append(h('span', { class: 'badge gbadge', text: 'G' })); }
           bindTile(t, id, seat);
           slot.append(t);
         } else {
@@ -2555,7 +2543,7 @@ if (typeof module !== 'undefined') module.exports = E;
         h('li', { text: 'Soldan taş alan oyuncu elini açmamışsa o taşla aynı tur açmak zorundadır; açamazsa taşı geri bırakır.' }),
         st.yanaCeza ? h('li', { text: 'Yana el açtırma: attığın taşla yanındaki açarsa taş değeri × 10 (seri) ya da × 20 (çift) ceza yersin.' }) : null,
         h('li', { text: 'Açtıktan sonra herkesin perine işleyebilirsin. Okeyin yerine gerçek taşı koyarak okeyi alabilirsin (perde 4 renk tamamlanmalı); perin sahibi 101 ceza yer.' }),
-        st.gostergeCift ? h('li', { text: 'Göstergenin aynısı elinde olan, çift açarken (ya da çiftten açtıktan sonra çift indirirken) o taşı tek başına dizip göstergeyle çift yapabilir. Gösterge bir kez kullanılır.' }) : null,
+        st.gostergeCift ? h('li', { text: 'Göstergenin aynısı elinde olan, çift açarken (ya da çiftten açtıktan sonra çift indirirken) o taşı herhangi bir taşla çift yapabilir; seri açışta geçmez.' }) : null,
         st.buyukAcis ? h('li', { text: 'Büyük açış: 150 ve üstü (ortadaki taşları sayınca 50) ya da 7 ve üstü çiftle açan olursa ' + (st.mode === 'esli' ? 'rakip takımın iki oyuncusuna' : 'diğer üç oyuncuya') + ' 101 ceza yazılır.' }) : null,
         h('li', { text: 'Okey atmak 101 ceza' + (st.islekCeza ? ', işlek taş atmak 101 ceza.' : '.') }),
         h('li', { text: 'El sonu: biten −101. Açmayan 202. Açanlar elde kalan taş toplamı (çiftten açan ×2), eldeki her okey 101. Okeyle ya da çiftten bitince cezalar ×2. Elden bitiren −202, diğerleri 404.' }),
