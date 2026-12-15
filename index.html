@@ -362,6 +362,11 @@ html.port .pcard.side .rfig i:nth-child(n+6) { display: none; }html.port .pcard.
 
 
 
+/* okey: ters çevrilmiş taş */
+.tile.okeyback { background: linear-gradient(160deg, #f1dc9f 0%, #d9b864 100%); align-items: center; box-shadow: 0 1px 0 #b99a4c, 0 2px 4px rgba(0,0,0,.35), inset 0 0 0 max(1px, calc(var(--tw) * .06)) rgba(255,255,255,.45); }
+.tile.okeyback::after { display: none; }
+.tile.okeyback .jstar { color: #b06f00; font-size: calc(var(--th) * .46); line-height: 1; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+
 #app { padding-top: env(safe-area-inset-top); }
 </style>
 </head>
@@ -1976,6 +1981,12 @@ if (typeof module !== 'undefined') module.exports = E;
   function tileEl(id, ok, cls) {
     const fake = E.isFake(id);
     const joker = E.isJoker(id, ok);
+    // okey ters çevrilmiş gibi görünür (sayısı yazmaz); sadece göstergenin yanındaki "okey" örneği sayıyla durur
+    if (joker && !(cls && /\bref\b/.test(cls))) {
+      const o = h('div', { class: 'tile okeyback' + (cls ? ' ' + cls : ''), title: 'Okey' }, h('span', { class: 'jstar', text: '★' }));
+      o.dataset.tile = id;
+      return o;
+    }
     const face = fake ? { c: ok.c, n: ok.n } : E.base(id);
     const d = fake
       ? h('div', { class: 'tile fake' + (cls ? ' ' + cls : ''), title: 'Sahte okey' }, h('span', { class: 'num', text: '♣' }))
@@ -2273,7 +2284,7 @@ if (typeof module !== 'undefined') module.exports = E;
     // gösterge ve deste
     root.append(h('div', { class: 'g-info' },
       h('div', { class: 'gost' }, h('span', { class: 'cap', text: G.indUsed != null ? 'Gösterge (gösterildi)' : 'Gösterge' }), G.indicator !== undefined ? tileEl(G.indicator, ok, 'pt') : null,
-        h('span', { class: 'okl2' }, 'okey ', tileEl(ok.c * 13 + ok.n - 1, ok, 'tiny'))),
+        h('span', { class: 'okl2' }, 'okey ', tileEl(ok.c * 13 + ok.n - 1, ok, 'tiny ref'))),
       h('div', { class: 'deck2' + (canDraw ? ' act' : ''), onclick: canDraw ? () => doDraw() : null },
         h('div', { class: 'tile back pt' }),
         h('span', { class: 'dcount', text: String(G.deck.length) }),
