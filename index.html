@@ -390,6 +390,10 @@ html.port .pcard.side .rfig i:nth-child(n+6) { display: none; }html.port .pcard.
 .ctext { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; margin-top: 2px; }
 .cempty { font-size: 13px; opacity: .7; padding: 8px 0; }
 .chathead .ib { border: 0; border-radius: 8px; width: 32px; height: 32px; background: rgba(255,255,255,.12); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+.chatin .qadd { min-width: 36px; padding: 0 10px; font-size: 18px; font-weight: 900; }
+.qwrap { display: inline-flex; align-items: center; }
+.qbtn.mine { background: rgba(240,165,0,.22); border-radius: 14px 0 0 14px; padding-right: 6px; }
+.qdel { border: 0; background: rgba(240,165,0,.22); color: #fff; border-radius: 0 14px 14px 0; padding: 5px 8px 5px 4px; font-size: 13px; font-weight: 900; opacity: .75; cursor: pointer; }
 
 #app { padding-top: env(safe-area-inset-top); }
 </style>
@@ -1651,11 +1655,35 @@ if (typeof module !== 'undefined') module.exports = E;
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
       STAGE().append(h('div', { id: 'chatpanel', class: 'chatpanel' },
         h('div', { class: 'chathead' }, h('b', { text: '💬 Sohbet' }), h('button', { class: 'ib', text: '✕', 'aria-label': 'Sohbeti kapat', onclick: closeChat })),
-        h('div', { class: 'chatin' }, input, h('button', { class: 'btn sm', text: 'Gönder', onclick: send })),
-        h('div', { class: 'chatquick' }, QUICK.map((q) => h('button', { class: 'qbtn', text: q, onclick: () => sendChat(q) }))),
+        h('div', { class: 'chatin' }, input, h('button', { class: 'btn sm', text: 'Gönder', onclick: send }),
+          h('button', { class: 'btn ghost sm qadd', text: '+', title: 'Yazdığını hızlı mesajlara ekle', 'aria-label': 'Hızlı mesajlara ekle', onclick: () => addQuick(input) })),
+        h('div', { class: 'chatquick', id: 'chatquick' }),
         h('div', { class: 'chatlist', id: 'chatlist' })));
     }
+    fillQuick();
     fillChat();
+  }
+  // Kendi hızlı mesajların (bu telefonda saklanır)
+  function myQuick() { const a = store.getJ('okey101:quick'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string' && x) : []; }
+  function addQuick(input) {
+    const v = String(input.value || '').trim().slice(0, 40);
+    if (!v) return toast('Önce yazı kutusuna eklemek istediğin mesajı yaz, sonra + düğmesine bas.', 4000);
+    const a = myQuick().filter((x) => x !== v);
+    a.push(v);
+    store.setJ('okey101:quick', a.slice(-12));
+    input.value = '';
+    fillQuick();
+    toast('Hızlı mesajlara eklendi.');
+  }
+  function delQuick(v) { store.setJ('okey101:quick', myQuick().filter((x) => x !== v)); fillQuick(); }
+  function fillQuick() {
+    const row = document.getElementById('chatquick');
+    if (!row) return;
+    row.replaceChildren(
+      ...QUICK.map((q) => h('button', { class: 'qbtn', text: q, onclick: () => sendChat(q) })),
+      ...myQuick().map((q) => h('span', { class: 'qwrap' },
+        h('button', { class: 'qbtn mine', text: q, onclick: () => sendChat(q) }),
+        h('button', { class: 'qdel', text: '×', 'aria-label': 'Sil', onclick: () => delQuick(q) }))));
   }
   function closeChat() {
     S.chatOpen = false;
