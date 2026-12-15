@@ -10,6 +10,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="101 Okey">
+<link rel="preconnect" href="https://okey101-f19b8-default-rtdb.europe-west1.firebasedatabase.app" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1444,6 +1447,13 @@ if (typeof module !== 'undefined') module.exports = E;
     S.name = store.get('okey101:name') || '';
     S.uid = store.get('okey101:uid');
     if (!S.uid) { S.uid = 'l-' + rid(); store.set('okey101:uid', S.uid); }
+    if (window.OKEY_FB) {
+      // son bilinen kimlik ve masa listesi: bağlantı kurulurken bile liste hemen görünsün
+      const fu = store.get('okey101:fbuid');
+      if (fu) S.uid = fu;
+      const ct = store.getJ('okey101:tables');
+      if (Array.isArray(ct) && ct.length) { S.tables = ct; S.tablesLoaded = true; S.tablesStale = true; }
+    }
     applyRotation();
     sizeVars();
 
@@ -1467,8 +1477,9 @@ if (typeof module !== 'undefined') module.exports = E;
       try { await loadLibs(window.OKEY_LIBS || []); } catch (e) { S.conn = 'none'; render(); toast('Bağlantı kurulamadı. İnternetini kontrol edip uygulamayı yeniden aç.', 6000); return; }
       try {
         S.db = window.OKEY_FB ? FireDB(window.OKEY_FB) : MqttDB(window.OKEY_MQTT);
+        if (window.OKEY_FB) watchTables();
         S.db.onStatus((st) => {
-          if (S.db.currentUid && S.db.currentUid()) S.uid = S.db.currentUid();
+          if (S.db.currentUid && S.db.currentUid()) { S.uid = S.db.currentUid(); if (window.OKEY_FB) store.set('okey101:fbuid', S.uid); }
           const prev = S.conn;
           S.conn = st.synced ? (st.connected ? 'online' : 'reconnecting') : 'wait';
           if (prev !== S.conn) {
@@ -1504,12 +1515,13 @@ if (typeof module !== 'undefined') module.exports = E;
     render();
   }
   function loadLibs(list) {
-    return list.reduce((p, src) => p.then(() => new Promise((res, rej) => {
+    // hepsi aynı anda indirilir, sırayla çalıştırılır
+    return new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))).then(() => Promise.all(list.map((src) => new Promise((res, rej) => {
       const sc = document.createElement('script');
       sc.src = src; sc.async = false;
       sc.onload = res; sc.onerror = rej;
       document.head.append(sc);
-    })), new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))));
+    }))));
   }
   function renderConn() {
     let b = document.getElementById('connbar');
@@ -1558,7 +1570,9 @@ if (typeof module !== 'undefined') module.exports = E;
       S.unsubTables = S.db.collection('masalar').orderBy('created', 'desc').limit(30).onSnapshot(
         (qs) => {
           S.tables = qs.docs.map((d) => ({ id: d.id, ...d.data() }));
-          S.tablesLoaded = true;
+          S.tablesLoaded = true; S.tablesStale = false;
+          // açılışta hemen gösterebilmek için masa listesinin kısa bir kopyası telefonda saklanır
+          try { store.setJ('okey101:tables', S.tables.slice(0, 30).map((t) => ({ code: t.code, host: t.host, hostName: t.hostName, settings: t.settings, phase: t.phase, handNo: t.handNo, created: t.created, updated: t.updated, players: (t.players || []).map((p) => (p ? { uid: p.uid } : null)) }))); } catch (e) {}
           if (STANDALONE && !S.cleaned) {
             S.cleaned = true;
             const old = S.tables.filter((t) => t.code && Date.now() - (t.updated || t.created || 0) > 7 * 864e5);
@@ -2157,15 +2171,15 @@ if (typeof module !== 'undefined') module.exports = E;
   function patchHome() {
     const cl = document.getElementById('connline');
     if (cl) cl.replaceChildren(h('span', { class: 'status-dot' + (S.conn === 'online' ? ' on' : '') }),
-      S.conn === 'wait' ? 'Bağlanıyor…' : S.conn === 'online' ? 'Online masalar hazır' : S.conn === 'reconnecting' ? 'Bağlantı koptu, yeniden bağlanıyor…' : 'Online bağlantı yok — sadece bu telefonda deneme oyunu oynanabilir.');
+      S.conn === 'wait' ? (S.tables.length ? 'Bağlanıyor… (liste birazdan güncellenir)' : 'Bağlanıyor…') : S.conn === 'online' ? 'Online masalar hazır' : S.conn === 'reconnecting' ? 'Bağlantı koptu, yeniden bağlanıyor…' : 'Online bağlantı yok — sadece bu telefonda deneme oyunu oynanabilir.');
     const rw = document.getElementById('rowarn');
     if (rw) rw.classList.toggle('hidden', !(S.conn === 'online' && S.canWrite === false));
     const ts = document.getElementById('tablesec');
-    if (ts) ts.classList.toggle('hidden', S.conn !== 'online');
+    if (ts) ts.classList.toggle('hidden', !(S.conn === 'online' || ((S.conn === 'wait' || S.conn === 'reconnecting') && S.tables.length)));
     const tl = document.getElementById('tlist');
     if (tl) { tl.replaceChildren(); fillTableList(tl); }
     const cb = document.getElementById('createbtn');
-    if (cb) cb.disabled = S.conn !== 'online';
+    if (cb) cb.disabled = !S.db || S.conn === 'none';
   }
   function renderHome() {
     const cfg = S.newCfg;
