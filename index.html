@@ -394,6 +394,7 @@ html.port .pcard.side .rfig i:nth-child(n+6) { display: none; }html.port .pcard.
 .qwrap { display: inline-flex; align-items: center; }
 .qbtn.mine { background: rgba(240,165,0,.22); border-radius: 14px 0 0 14px; padding-right: 6px; }
 .qdel { border: 0; background: rgba(240,165,0,.22); color: #fff; border-radius: 0 14px 14px 0; padding: 5px 8px 5px 4px; font-size: 13px; font-weight: 900; opacity: .75; cursor: pointer; }
+.g-top .exitbtn { font-weight: 800; padding-left: 10px; padding-right: 12px; }
 
 #app { padding-top: env(safe-area-inset-top); }
 </style>
@@ -1615,6 +1616,13 @@ if (typeof module !== 'undefined') module.exports = E;
       else screen.orientation.unlock();
     } catch (e) {}
   }
+  // Oyundan ana sayfaya çıkış: masadaki yerin ve taşların korunur
+  async function leaveGame() {
+    const G = S.table;
+    const msg = G && G.local ? 'Deneme oyunundan çıkılsın mı?' : 'Ana sayfaya dönülsün mü? Oyun devam eder; masa listesinden "Devam" ile geri dönebilirsin.';
+    if (!(await confirmBox(msg, 'Çık'))) return;
+    goHome();
+  }
   // ---------- sohbet ----------
   const QUICK = ['Selam 👋', 'Hadi!', 'Güzel oyun', 'Şansa bak 😅', '😂', '👏'];
   function watchChat(db, code) {
@@ -2427,6 +2435,7 @@ if (typeof module !== 'undefined') module.exports = E;
     // üst: menü + karşıdaki oyuncu + masa ayarları
     root.append(h('div', { class: 'g-top' },
       h('div', { class: 'g-tl' },
+        h('button', { class: 'ib exitbtn', text: '‹ Çık', 'aria-label': 'Ana sayfaya dön', onclick: leaveGame }),
         h('button', { class: 'ib', text: '☰', 'aria-label': 'Menü', onclick: () => { S.overlay = 'menu'; renderOverlay(); } }),
         h('span', { class: 'elinfo' }, 'El ', h('b', { text: G.handNo + (st.handCount ? '/' + st.handCount : '') })),
         h('button', { class: 'ib', text: 'Puan', onclick: () => { S.overlay = 'scores'; renderOverlay(); } }),
