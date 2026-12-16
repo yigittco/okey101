@@ -1126,7 +1126,9 @@ const E = (() => {
     let msg = pname(G, seat) + ' ' + ids.length + ' taş işledi.';
     if (r.freed.length) {
       msg = pname(G, seat) + ' yerden okey aldı.';
-      if (m.owner !== seat) {
+      // ceza sadece rakibin okeyi alınınca yazılır; kendi perin ya da eşli oyunda eşinin perinden alınca ceza yok
+      const partner = G.settings.mode === 'esli' && m.owner === (seat + 2) % 4;
+      if (m.owner !== seat && !partner) {
         addPen(G, m.owner, 101 * r.freed.length, 'Okeyi alındı');
         msg += ' ' + pname(G, m.owner) + ' 101 ceza.';
       }
@@ -2767,7 +2769,7 @@ if (typeof module !== 'undefined') module.exports = E;
         h('li', { text: 'Açılış: en az 101 puanlık seri/per ya da en az 5 çift. Seri ile çift aynı açılışta karışmaz.' + (st.katlamali ? ' Katlamalı: açışın, rakiplerin en yüksek açışından en az 1 fazla olmalı' + (st.mode === 'esli' ? ' (eşinin açışı sayılmaz).' : '.') : '') }),
         h('li', { text: 'Soldan taş alan oyuncu elini açmamışsa o taşla aynı tur açmak zorundadır; açamazsa taşı geri bırakır.' }),
         st.yanaCeza ? h('li', { text: 'Yana el açtırma: attığın taşla yanındaki açarsa taş değeri × 10 (seri) ya da × 20 (çift) ceza yersin.' }) : null,
-        h('li', { text: 'Açtıktan sonra herkesin perine işleyebilirsin. Okeyin yerine gerçek taşı koyarak okeyi alabilirsin (perde 4 renk tamamlanmalı); perin sahibi 101 ceza yer.' }),
+        h('li', { text: 'Açtıktan sonra herkesin perine işleyebilirsin. Okeyin yerine gerçek taşı koyarak okeyi alabilirsin (perde 4 renk tamamlanmalı). Okey rakibin perinden alınırsa rakip 101 ceza yer' + (st.mode === 'esli' ? '; eşinin perinden alırsan ceza yazılmaz.' : '.') }),
         st.seriCift !== false ? h('li', { text: 'Seriden (perden) açan oyuncu, açtıktan sonra per indirebildiği gibi çift de indirebilir.' }) : null,
         st.gostergeCift ? h('li', { text: 'Göstergenin aynısı elinde olan, çift açarken (ya da çiftten açtıktan sonra çift indirirken) o taşı herhangi bir taşla çift yapabilir; seri açışta geçmez.' }) : null,
         st.buyukAcis ? h('li', { text: 'Büyük açış: 150 ve üstü (ortadaki taşları sayınca 50) ya da 7 ve üstü çiftle açan olursa ' + (st.mode === 'esli' ? 'rakip takımın iki oyuncusuna' : 'diğer üç oyuncuya') + ' 101 ceza yazılır.' }) : null,
