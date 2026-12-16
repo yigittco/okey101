@@ -396,6 +396,7 @@ html.port .pcard.side .rfig i:nth-child(n+6) { display: none; }html.port .pcard.
 .qdel { border: 0; background: rgba(240,165,0,.22); color: #fff; border-radius: 0 14px 14px 0; padding: 5px 8px 5px 4px; font-size: 13px; font-weight: 900; opacity: .75; cursor: pointer; }
 .g-top .exitbtn { font-weight: 800; padding-left: 10px; padding-right: 12px; }
 .tile.islek .ibar { position: absolute; left: 12%; right: 12%; bottom: max(2px, calc(var(--th) * .045)); height: max(3px, calc(var(--th) * .07)); border-radius: 3px; background: #e5332a; box-shadow: 0 0 0 1px rgba(255,255,255,.6); pointer-events: none; }
+.tlist .t .tlock { font-size: 12px; font-weight: 700; color: var(--muted); padding: 0 6px; white-space: nowrap; }
 
 #app { padding-top: env(safe-area-inset-top); }
 </style>
@@ -1618,7 +1619,7 @@ if (typeof module !== 'undefined') module.exports = E;
           S.tables = qs.docs.map((d) => ({ id: d.id, ...d.data() }));
           S.tablesLoaded = true; S.tablesStale = false;
           // açılışta hemen gösterebilmek için masa listesinin kısa bir kopyası telefonda saklanır
-          try { store.setJ('okey101:tables', S.tables.slice(0, 30).map((t) => ({ code: t.code, host: t.host, hostName: t.hostName, settings: t.settings, phase: t.phase, handNo: t.handNo, created: t.created, updated: t.updated, players: (t.players || []).map((p) => (p ? { uid: p.uid } : null)) }))); } catch (e) {}
+          try { store.setJ('okey101:tables', S.tables.slice(0, 30).map((t) => ({ code: t.code, host: t.host, hostName: t.hostName, settings: t.settings, phase: t.phase, handNo: t.handNo, created: t.created, updated: t.updated, players: (t.players || []).map((p) => (p ? { uid: p.uid, free: !!p.free } : null)) }))); } catch (e) {}
           if (STANDALONE && !S.cleaned) {
             S.cleaned = true;
             const old = S.tables.filter((t) => t.code && Date.now() - (t.updated || t.created || 0) > 7 * 864e5);
@@ -1663,6 +1664,12 @@ if (typeof module !== 'undefined') module.exports = E;
     if (!(await confirmBox(msg, 'Çık'))) return;
     goHome();
   }
+  // Masada oturan mı? (sohbet sadece masadakilere açık)
+  function amSeated() {
+    const G = S.table;
+    if (S.screen === 'game' && G) return !!G.local || mySeats().length > 0;
+    return (S.seats || []).some((x) => x && x.uid === S.uid);
+  }
   // ---------- sohbet ----------
   const QUICK = ['Selam 👋', 'Hadi!', 'Güzel oyun', 'Şansa bak 😅', '😂', '👏'];
   function watchChat(db, code) {
@@ -1675,7 +1682,7 @@ if (typeof module !== 'undefined') module.exports = E;
       S.chat = msgs.slice(-60);
       if (!first) {
         const others = fresh.filter((m) => m.uid !== S.uid);
-        if (others.length && !S.chatOpen) {
+        if (others.length && !S.chatOpen && amSeated()) {
           S.chatUnread += others.length;
           const m = others[others.length - 1];
           toast((m.name || 'Oyuncu') + ': ' + m.text, 3500);
@@ -1688,6 +1695,7 @@ if (typeof module !== 'undefined') module.exports = E;
   async function sendChat(text) {
     text = String(text || '').trim().slice(0, 200);
     if (!text || !S.code) return;
+    if (!amSeated()) return toast('Sohbete sadece masada oturanlar yazabilir.');
     const db = activeDb();
     try {
       await db.collection('masalar/' + S.code + '/sohbet').doc().set({ uid: S.uid, name: S.name || 'Oyuncu', text, t: Date.now() });
@@ -1791,6 +1799,7 @@ if (typeof module !== 'undefined') module.exports = E;
     });
   }
   function chatBtn(cls, label) {
+    if (!amSeated()) return null;
     const n = S.chatOpen ? 0 : (S.chatUnread || 0);
     return h('button', { class: cls + ' chatbtn', 'aria-label': 'Sohbet', onclick: () => (S.chatOpen ? closeChat() : openChat()) },
       label, h('span', { class: 'cbadge', text: n > 9 ? '9+' : String(n), style: n ? '' : 'display:none' }));
@@ -1859,8 +1868,14 @@ if (typeof module !== 'undefined') module.exports = E;
   }
   function onTableChange(prev, G) {
     if (G.phase === 'lobby') { S.screen = 'lobby'; render(); return; }
-    S.screen = 'game';
     const ms = mySeats();
+    // Oyun başladıysa masaya sadece masadakiler girebilir (telefon değiştiren için açılmış koltuk hariç)
+    if (!G.local && !ms.length && !(G.players || []).some((p) => p && p.free)) {
+      goHome();
+      toast('Bu masada oyun sürüyor; sadece masadaki oyuncular girebilir.', 4000);
+      return;
+    }
+    S.screen = 'game';
     if (G.phase === 'playing' && ms.includes(G.turn)) {
       if (ms.length > 1) S.viewSeat = G.turn;
       const key = G.created + ':' + G.handNo + ':' + G.turn;
@@ -2361,7 +2376,9 @@ if (typeof module !== 'undefined') module.exports = E;
         h('div', { class: 'grow' },
           h('div', { class: 'nm', text: (t.hostName || 'Biri') + ' masası' }),
           h('div', { class: 'sub', text: (st.mode === 'esli' ? 'Eşli' : 'Tekli') + (st.katlamali ? ' · Katlamalı' : '') + ' · ' + (st.handCount ? st.handCount + ' el' : 'Sınırsız') + ' · ' + phase })),
-        h('button', { class: 'btn sm', text: mine ? 'Devam' : t.phase === 'lobby' ? 'Katıl' : 'İzle', onclick: () => { if (!S.name && t.phase === 'lobby') return toast('Önce adını yaz.'); openTable(t.code); } }),
+        (mine || t.phase === 'lobby' || (t.players || []).some((p) => p && p.free))
+          ? h('button', { class: 'btn sm', text: mine ? 'Devam' : t.phase === 'lobby' ? 'Katıl' : 'Koltuğunu al', onclick: () => { if (!S.name && t.phase === 'lobby') return toast('Önce adını yaz.'); openTable(t.code); } })
+          : h('span', { class: 'tlock', text: '🔒 Oyunda' }),
         canClose(t) ? h('button', { class: 'btn sm ghost tclose', text: 'Kapat', onclick: () => closeByCode(t) }) : null));
     }
 
