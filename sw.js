@@ -1,7 +1,7 @@
 // 101 Okey çevrimdışı önbelleği
 // Sayfa: önce ağ (en çok 1,5 sn beklenir, gelmezse kayıtlı sürüm açılır, yenisi arkadan kaydedilir)
 // Diğer dosyalar (kütüphaneler, yazı tipleri, simgeler): önce kayıtlı kopya, yoksa ağ
-const C = 'okey101-v39';
+const C = 'okey101-v40';
 const SHELL = ['./', 'manifest.webmanifest', 'icon-192.png', 'firebase-app-compat.js', 'firebase-auth-compat.js', 'firebase-database-compat.js',
   'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-600-normal.woff2', 'fonts/inter-latin-800-normal.woff2', 'fonts/inter-latin-900-normal.woff2',
   'fonts/inter-latin-ext-400-normal.woff2', 'fonts/inter-latin-ext-600-normal.woff2', 'fonts/inter-latin-ext-800-normal.woff2', 'fonts/inter-latin-ext-900-normal.woff2'];

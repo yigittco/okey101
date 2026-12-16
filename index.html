@@ -401,13 +401,14 @@ html.port .pcard.side .rfig i:nth-child(n+6) { display: none; }html.port .pcard.
   background: rgba(150, 20, 20, .94); color: #fff; font-weight: 900; font-size: 18px; line-height: 1.35; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.5);
   border: 2px solid rgba(255,255,255,.35); pointer-events: none; animation: roastIn .25s ease-out; }
 @keyframes roastIn { from { transform: translate(-50%, -50%) scale(.7); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+.updbar { position: absolute; left: 0; right: 0; top: 0; z-index: 130; padding: 10px 14px; background: #f0a500; color: #1b1b1b; font-weight: 800; text-align: center; font-size: 15px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
 
 #app { padding-top: env(safe-area-inset-top); }
 </style>
 </head>
 <body>
 <div id="stage"><div id="app"></div></div>
-<script>window.OKEY_FB = {"url": "https://okey101-f19b8-default-rtdb.europe-west1.firebasedatabase.app", "ns": "okey101", "apiKey": "AIzaSyCzABZkDzGG6Vjhyg3CMMuApM9eUGdMgv4", "projectId": "okey101-f19b8"}; window.OKEY_LIBS = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-database-compat.js"];</script>
+<script>window.OKEY_FB = {"url": "https://okey101-f19b8-default-rtdb.europe-west1.firebasedatabase.app", "ns": "okey101", "apiKey": "AIzaSyCzABZkDzGG6Vjhyg3CMMuApM9eUGdMgv4", "projectId": "okey101-f19b8"}; window.OKEY_LIBS = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-database-compat.js"]; window.OKEY_VER = 40;</script>
 <script>
 // ===================== FIREBASE DEPOSU (Claude dışı sürüm) =====================
 // Oyunun kullandığı db arayüzünü Firebase Realtime Database ile sağlar.
@@ -1920,6 +1921,7 @@ if (typeof module !== 'undefined') module.exports = E;
     render();
   }
   function onTableChange(prev, G) {
+    if (tooOld(G)) needUpdate(G);
     if (G.phase === 'lobby') { S.screen = 'lobby'; render(); return; }
     const ms = mySeats();
     // Oyun başladıysa masaya sadece masadakiler girebilir (telefon değiştiren için açılmış koltuk hariç)
@@ -1973,6 +1975,7 @@ if (typeof module !== 'undefined') module.exports = E;
       const G = E.newGame(T, players);
       G.v = (T.v || 0) + 1;
       G.updated = Date.now();
+      if (VER) G.appVer = VER;
       await ref.set(G);
     } catch (e) { toast(errText(e), 5000); }
   }
@@ -2164,7 +2167,30 @@ if (typeof module !== 'undefined') module.exports = E;
   }
 
   // ---------- eylemler ----------
+  // Sürüm kontrolü: masada daha yeni sürümle oynayan varsa eski uygulama hamle yapamaz, kendini günceller
+  const VER = +window.OKEY_VER || 0;
+  function tooOld(G) { return !!(VER && G && !G.local && (G.appVer || 0) > VER); }
+  let updating = false;
+  async function needUpdate(G) {
+    if (updating) return;
+    updating = true;
+    const target = String((G && G.appVer) || '');
+    let tried = '';
+    try { tried = sessionStorage.getItem('okey101:upd') || ''; } catch (e) {}
+    if (tried === target) {
+      // bir kez denendi ama yeni sürüm gelmedi: elle kapatıp açmasını iste
+      STAGE().append(h('div', { class: 'updbar', text: 'Oyunun yeni sürümü var. Oynamak için uygulamayı tamamen kapatıp yeniden aç.' }));
+      return;
+    }
+    try { sessionStorage.setItem('okey101:upd', target); } catch (e) {}
+    STAGE().append(h('div', { class: 'updbar', text: 'Oyunun yeni sürümü yükleniyor…' }));
+    try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map((k) => caches.delete(k))); } } catch (e) {}
+    try { const reg = navigator.serviceWorker && (await navigator.serviceWorker.getRegistration()); if (reg) await reg.update(); } catch (e) {}
+    setTimeout(() => location.reload(), 700);
+  }
   async function commit(G2) {
+    if (tooOld(S.server || S.table)) { toast('Uygulaman eski sürüm; güncelleniyor…', 3000); needUpdate(S.server || S.table); return; }
+    if (VER && !G2.local) G2.appVer = Math.max(G2.appVer || 0, VER);
     G2.v = (S.table.v || 0) + 1;
     G2.updated = Date.now();
     S.table = G2;
@@ -2276,8 +2302,10 @@ if (typeof module !== 'undefined') module.exports = E;
       const snap = await S.tableRef.get();
       if (!snap.exists) return;
       const fresh = E.clone(snap.data());
+      if (tooOld(fresh)) { needUpdate(fresh); return; }
       const r = fn(fresh);
       if (!r || !r.ok) return;
+      if (VER) r.G.appVer = Math.max(r.G.appVer || 0, VER);
       r.G.v = (fresh.v || 0) + 1;
       r.G.updated = Date.now();
       S.table = r.G;
