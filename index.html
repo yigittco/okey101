@@ -397,6 +397,10 @@ html.port .pcard.side .rfig i:nth-child(n+6) { display: none; }html.port .pcard.
 .g-top .exitbtn { font-weight: 800; padding-left: 10px; padding-right: 12px; }
 .tile.islek .ibar { position: absolute; left: 12%; right: 12%; bottom: max(2px, calc(var(--th) * .045)); height: max(3px, calc(var(--th) * .07)); border-radius: 3px; background: #e5332a; box-shadow: 0 0 0 1px rgba(255,255,255,.6); pointer-events: none; }
 .tlist .t .tlock { font-size: 12px; font-weight: 700; color: var(--muted); padding: 0 6px; white-space: nowrap; }
+.roast { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); z-index: 120; max-width: 86%; padding: 12px 20px; border-radius: 16px;
+  background: rgba(150, 20, 20, .94); color: #fff; font-weight: 900; font-size: 18px; line-height: 1.35; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.5);
+  border: 2px solid rgba(255,255,255,.35); pointer-events: none; animation: roastIn .25s ease-out; }
+@keyframes roastIn { from { transform: translate(-50%, -50%) scale(.7); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
 
 #app { padding-top: env(safe-area-inset-top); }
 </style>
@@ -1432,6 +1436,34 @@ if (typeof module !== 'undefined') module.exports = E;
     STAGE().append(t);
     clearTimeout(toastT);
     toastT = setTimeout(() => t.remove(), ms);
+  }
+  // Masadaki herkesin gördüğü büyük bildirim (ceza / işlek atma laf sokması)
+  let roastT;
+  function roast(lines) {
+    document.querySelectorAll('.roast').forEach((t) => t.remove());
+    const t = h('div', { class: 'roast' }, lines.map((l) => h('div', { text: l })));
+    STAGE().append(t);
+    clearTimeout(roastT);
+    roastT = setTimeout(() => t.remove(), 3500);
+  }
+  function checkPenToasts(G) {
+    if (!G || !G.penNotes || G.phase !== 'playing') return;
+    const key = G.code + ':' + G.created + ':' + G.handNo;
+    const counts = G.penNotes.map((n) => (n || []).length);
+    if (!S.penSeen || S.penSeen.key !== key) { S.penSeen = { key, counts }; return; }
+    const islek = [], ceza = [];
+    for (let i = 0; i < 4; i++) {
+      const fresh = (G.penNotes[i] || []).slice(S.penSeen.counts[i] || 0);
+      if (!fresh.length) continue;
+      const nm = (G.players[i] && G.players[i].name) || 'Oyuncu ' + (i + 1);
+      if (fresh.some((x) => x.startsWith('İşlek attı'))) islek.push(nm);
+      if (fresh.some((x) => !x.startsWith('İşlek attı'))) ceza.push(nm);
+    }
+    S.penSeen = { key, counts };
+    const lines = [];
+    if (islek.length) lines.push(islek.join(', ') + ', işlek attın aq salağı');
+    if (ceza.length) lines.push(ceza.join(', ') + ', ceza yedin mal');
+    if (lines.length) roast(lines);
   }
   function confirmBox(msg, yes = 'Evet', no = 'Vazgeç') {
     return new Promise((res) => {
@@ -2495,6 +2527,7 @@ if (typeof module !== 'undefined') module.exports = E;
   }
   function renderGame() {
     const G = S.table;
+    checkPenToasts(G);
     const ok = G.okey;
     const seat = viewSeat();
     const me = seat < 0 ? 0 : seat;
