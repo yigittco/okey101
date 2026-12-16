@@ -681,6 +681,8 @@ const E = (() => {
   // Göstergenin eşi: elindeki bu taş, çift açarken/indirirken herhangi bir taşla çift sayılır
   function isTwin(G, id) {
     if (!G || !G.settings || !G.settings.gostergeCift || G.indUsed != null || G.indicator == null || id === G.indicator) return false;
+    // sadece dağıtımda (elden) gelen gösterge geçerli; sonradan çekilen ya da elden çıkıp alınan geçmez
+    if (G.twinDealt !== undefined && G.twinDealt !== id) return false;
     const a = base(id), b = base(G.indicator);
     return !!(a && b && a.c === b.c && a.n === b.n);
   }
@@ -937,6 +939,9 @@ const E = (() => {
       for (let i = 0; i < cnt; i++) G.hands[s].push(deck.pop());
     }
     G.deck = deck;
+    // göstergenin eşi dağıtımda birinin eline geldiyse o taş kaydedilir
+    const tw = indicator < 52 ? indicator + 52 : indicator - 52;
+    G.twinDealt = G.hands.some((hnd) => hnd.includes(tw)) ? tw : null;
     G.discards = [[], [], [], []];
     G.melds = [];
     G.opened = [null, null, null, null];
@@ -1183,6 +1188,7 @@ const E = (() => {
       return fail('Soldan aldığın taşla elini açmalısın ya da taşı geri bırakmalısın.');
     const G = clone(G0);
     const ok = G.okey;
+    if (G.twinDealt != null && id === G.twinDealt) G.twinDealt = null; // elden çıkan gösterge artık geçmez
     const finishing = G.hands[seat].length === 1;
     const joker = isJoker(id, ok);
     if (!finishing) {
@@ -2347,7 +2353,7 @@ if (typeof module !== 'undefined') module.exports = E;
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.yanaCeza, onchange: (e) => { cfg.yanaCeza = e.target.checked; } }), 'Yana el açtırma cezası (taş değeri × seri 10, çift 20)'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.islekCeza, onchange: (e) => { cfg.islekCeza = e.target.checked; } }), 'İşlek taş atma cezası (101)'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.seriCift !== false, onchange: (e) => { cfg.seriCift = e.target.checked; } }), 'Seriden açan, açtıktan sonra çift de indirebilir'),
-      h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.gostergeCift, onchange: (e) => { cfg.gostergeCift = e.target.checked; } }), 'Göstergeyle çift: göstergenin aynısı elinde olan, çift açarken o taşı herhangi bir taşla çift yapabilir'),
+      h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.gostergeCift, onchange: (e) => { cfg.gostergeCift = e.target.checked; } }), 'Göstergeyle çift: göstergenin aynısı dağıtımda eline gelen, çift açarken o taşı herhangi bir taşla çift yapabilir (sonradan çekilen geçmez)'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.buyukAcis, onchange: (e) => { cfg.buyukAcis = e.target.checked; } }), 'Büyük açış: 150 ve üstü (ortadaki taşlarla 50) ya da 7+ çiftle açan olursa rakiplere 101 ceza'),
       h('div', { class: 'note', style: 'margin:6px 0 12px', text: 'Açılış: en az 101 (perlerin ortadaki taşlarını sayarsan 34) ya da en az 5 çift. Okey atma 101 ceza. Açmayan 202, çiftten açanın kalanı ×2, okeyle ya da çiftten bitince cezalar ×2.' }),
       h('button', { class: 'btn wide', id: 'createbtn', text: 'Masayı aç', onclick: createTable }),
@@ -2841,7 +2847,7 @@ if (typeof module !== 'undefined') module.exports = E;
         st.yanaCeza ? h('li', { text: 'Yana el açtırma: attığın taşla yanındaki açarsa taş değeri × 10 (seri) ya da × 20 (çift) ceza yersin.' }) : null,
         h('li', { text: 'Açtıktan sonra herkesin perine işleyebilirsin. Okeyin yerine gerçek taşı koyarak okeyi alabilirsin (perde 4 renk tamamlanmalı; çiftte okeyin yanındaki taşın aynısını koyarsın). Okey rakibin perinden alınırsa rakip 101 ceza yer' + (st.mode === 'esli' ? '; eşinin perinden alırsan ceza yazılmaz.' : '.') }),
         st.seriCift !== false ? h('li', { text: 'Seriden (perden) açan oyuncu, açtıktan sonra per indirebildiği gibi çift de indirebilir.' }) : null,
-        st.gostergeCift ? h('li', { text: 'Göstergenin aynısı elinde olan, çift açarken (ya da çiftten açtıktan sonra çift indirirken) o taşı herhangi bir taşla çift yapabilir; seri açışta geçmez.' }) : null,
+        st.gostergeCift ? h('li', { text: 'Göstergenin aynısı dağıtımda eline gelen, çift açarken ya da çift indirirken o taşı herhangi bir taşla çift yapabilir. Sonradan desteden çekilen ya da yerden alınan geçmez; seri açışta geçmez.' }) : null,
         st.buyukAcis ? h('li', { text: 'Büyük açış: 150 ve üstü (ortadaki taşları sayınca 50) ya da 7 ve üstü çiftle açan olursa ' + (st.mode === 'esli' ? 'rakip takımın iki oyuncusuna' : 'diğer üç oyuncuya') + ' 101 ceza yazılır.' }) : null,
         h('li', { text: 'Okey atmak 101 ceza' + (st.islekCeza ? ', işlek taş atmak 101 ceza.' : '.') }),
         h('li', { text: 'El sonu: biten −101. Açmayan 202. Açanlar elde kalan taş toplamı (çiftten açan ×2), eldeki her okey 101. Okeyle ya da çiftten bitince cezalar ×2. Elden bitiren −202, diğerleri 404.' }),
