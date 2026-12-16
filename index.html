@@ -1107,6 +1107,34 @@ const E = (() => {
     logPush(G, pname(G, seat) + ' ' + melds.length + ' per indirdi.');
     return { ok: true, G };
   }
+  // Otomatik işle: elindeki (ya da seçili) taşları uygun perlere tek tek ekler.
+  // Atmak için en az 1 taş elde bırakılır; okey taşı işlenmez.
+  function autoIsle(G0, seat, only) {
+    const e = mustTurn(G0, seat, 'play');
+    if (e) return fail(e);
+    if (!G0.opened[seat]) return fail('İşlemek için önce elini açmalısın.');
+    const pool = only && only.length ? only.slice() : null;
+    let G = G0, count = 0;
+    const freed = [];
+    for (let guard = 0; guard < 80; guard++) {
+      const hand = G.hands[seat];
+      if (hand.length <= 1) break;
+      let done = false;
+      for (const id of hand) {
+        if ((pool && !pool.includes(id)) || isJoker(id, G.okey)) continue;
+        const m = G.melds.find((mm) => mm.type !== 'pair' && addOne(mm, id, G.okey));
+        if (!m) continue;
+        const r = addTo(G, seat, m.id, [id]);
+        if (!r.ok) continue;
+        G = r.G; count++; freed.push(...(r.freed || []));
+        done = true;
+        break;
+      }
+      if (!done) break;
+    }
+    if (!count) return fail(pool ? 'Seçtiğin taşlar hiçbir pere işlenmiyor.' : 'Istakanda işlenecek taş yok.');
+    return { ok: true, G, count, freed };
+  }
   function addTo(G0, seat, meldId, ids) {
     const e = mustTurn(G0, seat, 'play');
     if (e) return fail(e);
@@ -1300,7 +1328,7 @@ const E = (() => {
   return {
     RENK, base, eff, isJoker, isFake, faceVal, tileName,
     analyzeMeld, pairOf, meldValue, addOne, addMany, isIslek,
-    solveSeri, solvePairs, sortTiles, isTwin,
+    solveSeri, solvePairs, sortTiles, isTwin, autoIsle,
     newGame, dealHand, thresholds, draw, takeSide, returnSide, open, lay, addTo, discard,
     endHand, totals, nextHand, restart, isLastHand, teamOf, partnerOf, prevSeat, nextSeat, pname, clone,
   };
@@ -2147,6 +2175,14 @@ if (typeof module !== 'undefined') module.exports = E;
     const r = await act(E.lay, groups);
     if (r) S.sel.clear();
   }
+  async function doAutoIsle() {
+    if (!myTurn()) return toast('Sıra sende değil.');
+    const r = await act(E.autoIsle, [...S.sel]);
+    if (!r) return;
+    S.sel.clear();
+    if (r.freed && r.freed.length) { S.fresh = new Set(r.freed); toast(r.count + ' taş işlendi. Okeyi aldın!', 3000); }
+    else toast(r.count + ' taş işlendi.');
+  }
   async function doAdd(meldId, ids) {
     if (!myTurn()) return toast('Sıra sende değil.');
     const G = S.table;
@@ -2532,6 +2568,7 @@ if (typeof module !== 'undefined') module.exports = E;
           ' · Çift ', h('b', { class: ev.pairs >= th.cift ? 'okk' : '', text: String(ev.pairs) }), '/' + th.cift));
       if (playStage && G.side && G.side.mustOpen && !op) right.append(h('button', { class: 'btn ghost sm', text: 'Geri bırak', onclick: doReturn }));
       if (playStage && !op) right.append(h('button', { class: 'btn sm', text: 'Aç', onclick: doOpen }));
+      if (playStage && op) right.append(h('button', { class: 'btn sm', text: 'İşle', title: 'İşlek taşları perlere otomatik ekle (seçili taş varsa sadece onları)', onclick: doAutoIsle }));
       if (playStage && op) right.append(h('button', { class: 'btn sm', text: 'İndir', onclick: doLay }));
       if (playStage) right.append(h('button', { class: 'btn sm', text: 'At', onclick: () => (selIds.length === 1 ? doDiscard(selIds[0]) : toast('Atmak için tek bir taş seç.')) }));
       strip.append(right);
