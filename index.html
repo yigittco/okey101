@@ -733,6 +733,17 @@ const E = (() => {
       t.push(id);
       return { m: { ...m, tiles: sortSet(t, ok) }, freed: [j] };
     }
+    if (m.type === 'pair') {
+      // Çiftteki okeyi almak: okeyin yanındaki taşın aynısını koy
+      if (!e) return null;
+      const ji = m.tiles.findIndex((t) => isJoker(t, ok));
+      if (ji < 0) return null;
+      const oe = eff(m.tiles[1 - ji], ok);
+      if (!oe || oe.c !== e.c || oe.n !== e.n) return null;
+      const t = m.tiles.slice();
+      t[ji] = id;
+      return { m: { ...m, tiles: t }, freed: [m.tiles[ji]] };
+    }
     return null;
   }
   function addMany(m, ids, ok) {
@@ -758,7 +769,7 @@ const E = (() => {
   }
   function isIslek(G, id) {
     if (isJoker(id, G.okey)) return false;
-    return G.melds.some((m) => m.type !== 'pair' && addOne(m, id, G.okey));
+    return G.melds.some((m) => addOne(m, id, G.okey));
   }
 
   // ---------- Otomatik dizme ----------
@@ -1123,7 +1134,7 @@ const E = (() => {
       let done = false;
       for (const id of hand) {
         if ((pool && !pool.includes(id)) || isJoker(id, G.okey)) continue;
-        const m = G.melds.find((mm) => mm.type !== 'pair' && addOne(mm, id, G.okey));
+        const m = G.melds.find((mm) => addOne(mm, id, G.okey));
         if (!m) continue;
         const r = addTo(G, seat, m.id, [id]);
         if (!r.ok) continue;
@@ -1146,9 +1157,8 @@ const E = (() => {
     const mi = G0.melds.findIndex((m) => m.id === meldId);
     if (mi < 0) return fail('Per bulunamadı.');
     const m = G0.melds[mi];
-    if (m.type === 'pair') return fail('Çiftlere taş işlenmez.');
     const r = addMany(m, ids, G0.okey);
-    if (!r) return fail('Bu taş(lar) bu pere işlenmiyor.');
+    if (!r) return fail(m.type === 'pair' ? 'Çifte sadece okeyi almak için, okeyin yanındaki taşın aynısı konabilir.' : 'Bu taş(lar) bu pere işlenmiyor.');
     const G = clone(G0);
     G.melds[mi] = { ...r.m, id: m.id, owner: m.owner };
     G.hands[seat] = G.hands[seat].filter((id) => !ids.includes(id)).concat(r.freed);
@@ -2489,7 +2499,7 @@ if (typeof module !== 'undefined') module.exports = E;
     const L = seat >= 0 ? getLayout(seat) : null;
     if (L) for (const id of [...S.sel]) if (!L.includes(id)) S.sel.delete(id);
     const selIds = L ? L.filter((id) => id !== null && S.sel.has(id)) : [];
-    const canAddTo = (m) => seat >= 0 && G.opened[seat] && selIds.length && m.type !== 'pair' && !!E.addMany(m, selIds, ok);
+    const canAddTo = (m) => seat >= 0 && G.opened[seat] && selIds.length && !!E.addMany(m, selIds, ok);
     const turnMine = myTurn();
     const playStage = turnMine && G.stage === 'play';
     const lp = G.discards[left];
@@ -2529,6 +2539,7 @@ if (typeof module !== 'undefined') module.exports = E;
 
     // orta: masa
     const area = h('div', { class: 'g-table tablearea' });
+    area.dataset.drop = 'table'; // taşları masaya sürükleyince per/çift olarak indir
     if (!G.melds.length) area.append(h('div', { class: 'tempty', text: 'Henüz açan yok · seri en az ' + th.seri + ' ya da en az ' + th.cift + ' çift' }));
     for (let k = 0; k < 4; k++) {
       const s = (me + k) % 4;
@@ -2697,6 +2708,11 @@ if (typeof module !== 'undefined') module.exports = E;
             const tg = targetAt(e.clientX, e.clientY);
             if (tg && tg.dataset.slot !== undefined) { moveTile(seat, id, +tg.dataset.slot); S.sel.delete(id); render(); return; }
             if (tg && tg.dataset.drop === 'discard') { render(); doDiscard(id); return; }
+            if (tg && tg.dataset.drop === 'table') {
+              const G = S.table;
+              if (G && G.opened[seat]) { S.sel.add(id); render(); doLay(); return; }
+              render(); toast('Önce elini açmalısın (Aç düğmesi).'); return;
+            }
             if (tg && tg.dataset.meld !== undefined) {
               const ids = S.sel.has(id) ? [...S.sel] : [id];
               render();
@@ -2823,7 +2839,7 @@ if (typeof module !== 'undefined') module.exports = E;
         h('li', { text: 'Açılış: en az 101 puanlık seri/per ya da en az 5 çift. Seri ile çift aynı açılışta karışmaz.' + (st.katlamali ? ' Katlamalı: açışın, rakiplerin en yüksek açışından en az 1 fazla olmalı' + (st.mode === 'esli' ? ' (eşinin açışı sayılmaz).' : '.') : '') }),
         h('li', { text: 'Soldan taş alan oyuncu elini açmamışsa o taşla aynı tur açmak zorundadır; açamazsa taşı geri bırakır.' }),
         st.yanaCeza ? h('li', { text: 'Yana el açtırma: attığın taşla yanındaki açarsa taş değeri × 10 (seri) ya da × 20 (çift) ceza yersin.' }) : null,
-        h('li', { text: 'Açtıktan sonra herkesin perine işleyebilirsin. Okeyin yerine gerçek taşı koyarak okeyi alabilirsin (perde 4 renk tamamlanmalı). Okey rakibin perinden alınırsa rakip 101 ceza yer' + (st.mode === 'esli' ? '; eşinin perinden alırsan ceza yazılmaz.' : '.') }),
+        h('li', { text: 'Açtıktan sonra herkesin perine işleyebilirsin. Okeyin yerine gerçek taşı koyarak okeyi alabilirsin (perde 4 renk tamamlanmalı; çiftte okeyin yanındaki taşın aynısını koyarsın). Okey rakibin perinden alınırsa rakip 101 ceza yer' + (st.mode === 'esli' ? '; eşinin perinden alırsan ceza yazılmaz.' : '.') }),
         st.seriCift !== false ? h('li', { text: 'Seriden (perden) açan oyuncu, açtıktan sonra per indirebildiği gibi çift de indirebilir.' }) : null,
         st.gostergeCift ? h('li', { text: 'Göstergenin aynısı elinde olan, çift açarken (ya da çiftten açtıktan sonra çift indirirken) o taşı herhangi bir taşla çift yapabilir; seri açışta geçmez.' }) : null,
         st.buyukAcis ? h('li', { text: 'Büyük açış: 150 ve üstü (ortadaki taşları sayınca 50) ya da 7 ve üstü çiftle açan olursa ' + (st.mode === 'esli' ? 'rakip takımın iki oyuncusuna' : 'diğer üç oyuncuya') + ' 101 ceza yazılır.' }) : null,
