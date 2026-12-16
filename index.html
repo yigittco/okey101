@@ -395,6 +395,7 @@ html.port .pcard.side .rfig i:nth-child(n+6) { display: none; }html.port .pcard.
 .qbtn.mine { background: rgba(240,165,0,.22); border-radius: 14px 0 0 14px; padding-right: 6px; }
 .qdel { border: 0; background: rgba(240,165,0,.22); color: #fff; border-radius: 0 14px 14px 0; padding: 5px 8px 5px 4px; font-size: 13px; font-weight: 900; opacity: .75; cursor: pointer; }
 .g-top .exitbtn { font-weight: 800; padding-left: 10px; padding-right: 12px; }
+.tile.islek .ibar { position: absolute; left: 12%; right: 12%; bottom: max(2px, calc(var(--th) * .045)); height: max(3px, calc(var(--th) * .07)); border-radius: 3px; background: #e5332a; box-shadow: 0 0 0 1px rgba(255,255,255,.6); pointer-events: none; }
 
 #app { padding-top: env(safe-area-inset-top); }
 </style>
@@ -941,12 +942,19 @@ const E = (() => {
     G.phase = 'playing';
     logPush(G, G.handNo + '. el dağıtıldı. ' + pname(G, G.starter) + ' başlıyor.');
   }
-  function thresholds(G) {
+  // Katlamalı: açış, rakiplerin en yüksek açışından en az 1 fazla olmalı.
+  // Eşli oyunda eşin açışı sayılmaz (eşe katlama yok).
+  function thresholds(G, seat) {
     const k = G.settings.katlamali;
-    return {
-      seri: k ? Math.max(101, G.maxOpen.seri + 1) : 101,
-      cift: k ? Math.max(5, G.maxOpen.cift + 1) : 5,
-    };
+    if (!k) return { seri: 101, cift: 5 };
+    const esli = G.settings.mode === 'esli';
+    const best = { seri: 0, cift: 0 };
+    for (let o = 0; o < 4; o++) {
+      if (seat != null && (o === seat || (esli && o === (seat + 2) % 4))) continue;
+      const op = G.opened && G.opened[o];
+      if (op && op.value > best[op.type]) best[op.type] = op.value;
+    }
+    return { seri: Math.max(101, best.seri + 1), cift: Math.max(5, best.cift + 1) };
   }
   function addPen(G, s, amt, why) {
     G.handPen[s] += amt;
@@ -1026,7 +1034,7 @@ const E = (() => {
     const ce = checkOwned(G0, seat, groups);
     if (ce) return fail(ce);
     const ok = G0.okey;
-    const th = thresholds(G0);
+    const th = thresholds(G0, seat);
     let melds, value;
     if (route === 'cift') {
       melds = groups.map((g) => pairOf(g, ok, G0));
@@ -2114,7 +2122,7 @@ if (typeof module !== 'undefined') module.exports = E;
     const L = getLayout(seat);
     const useSel = S.sel.size > 0;
     const ev = evalBlocks(blocks(L, useSel), G.okey);
-    const th = E.thresholds(G);
+    const th = E.thresholds(G, seat);
     if (useSel && ev.bad) return toast('Seçtiğin taşlardan biri geçerli bir grup oluşturmuyor.');
     let r = null;
     if (ev.seri >= th.seri) r = await act(E.open, ev.seriG, 'seri');
@@ -2269,7 +2277,7 @@ if (typeof module !== 'undefined') module.exports = E;
       h('div', { class: 'field' }, h('span', { class: 'lbl', text: 'Kaç el oynanacak' }),
         h('select', { onchange: (e) => { cfg.handCount = +e.target.value; } },
           [5, 7, 9, 11, 0].map((n) => h('option', { value: String(n), selected: cfg.handCount === n, text: n ? n + ' el' : 'Sınırsız' })))),
-      h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.katlamali, onchange: (e) => { cfg.katlamali = e.target.checked; } }), 'Katlamalı (her açılış öncekinden en az 1 fazla olmalı)'),
+      h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.katlamali, onchange: (e) => { cfg.katlamali = e.target.checked; } }), 'Katlamalı (her açılış rakiplerin açışından en az 1 fazla olmalı; eşli oyunda eşe katlanmaz)'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.yanaCeza, onchange: (e) => { cfg.yanaCeza = e.target.checked; } }), 'Yana el açtırma cezası (taş değeri × seri 10, çift 20)'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.islekCeza, onchange: (e) => { cfg.islekCeza = e.target.checked; } }), 'İşlek taş atma cezası (101)'),
       h('label', { class: 'switch' }, h('input', { type: 'checkbox', checked: cfg.gostergeCift, onchange: (e) => { cfg.gostergeCift = e.target.checked; } }), 'Göstergeyle çift: göstergenin aynısı elinde olan, çift açarken o taşı herhangi bir taşla çift yapabilir'),
@@ -2416,7 +2424,7 @@ if (typeof module !== 'undefined') module.exports = E;
     const seat = viewSeat();
     const me = seat < 0 ? 0 : seat;
     const ms = mySeats();
-    const th = E.thresholds(G);
+    const th = E.thresholds(G, seat < 0 ? null : seat);
     const tot = E.totals(G);
     const left = (me + 3) % 4, top = (me + 2) % 4, right = (me + 1) % 4;
     const L = seat >= 0 ? getLayout(seat) : null;
@@ -2546,6 +2554,7 @@ if (typeof module !== 'undefined') module.exports = E;
         const slot = h('div', { class: 'slot', dataset: { slot: k } });
         if (id !== null) {
           const t = tileEl(id, ok, (S.sel.has(id) ? 'sel ' : '') + (S.fresh.has(id) ? 'fresh' : ''));
+          if (G.melds.length && E.isIslek(G, id)) { t.classList.add('islek'); t.append(h('span', { class: 'ibar' })); }
           if (E.isTwin(G, id)) { t.classList.add('twin'); t.title = 'Göstergenin eşi: çiftte istediğin taşla çift olur'; t.append(h('span', { class: 'badge gbadge', text: 'G' })); }
           bindTile(t, id, seat);
           slot.append(t);
@@ -2751,7 +2760,7 @@ if (typeof module !== 'undefined') module.exports = E;
       h('ul', null,
         h('li', { text: 'Başlayan 22, diğerleri 21 taş alır. Göstergenin bir üstü okeydir (★). Sahte okey (♣) okeyin yerine geçer.' }),
         h('li', { text: 'Sıra sende: desteden çek ya da solundakinin attığı taşı al, sonra bir taş at.' }),
-        h('li', { text: 'Açılış: en az 101 puanlık seri/per' + (st.katlamali ? ' (katlamalı: öncekinden en az 1 fazla)' : '') + ' ya da en az 5 çift' + (st.katlamali ? ' (katlamalı: öncekinden en az 1 fazla)' : '') + '. Seri ile çift aynı açılışta karışmaz.' }),
+        h('li', { text: 'Açılış: en az 101 puanlık seri/per ya da en az 5 çift. Seri ile çift aynı açılışta karışmaz.' + (st.katlamali ? ' Katlamalı: açışın, rakiplerin en yüksek açışından en az 1 fazla olmalı' + (st.mode === 'esli' ? ' (eşinin açışı sayılmaz).' : '.') : '') }),
         h('li', { text: 'Soldan taş alan oyuncu elini açmamışsa o taşla aynı tur açmak zorundadır; açamazsa taşı geri bırakır.' }),
         st.yanaCeza ? h('li', { text: 'Yana el açtırma: attığın taşla yanındaki açarsa taş değeri × 10 (seri) ya da × 20 (çift) ceza yersin.' }) : null,
         h('li', { text: 'Açtıktan sonra herkesin perine işleyebilirsin. Okeyin yerine gerçek taşı koyarak okeyi alabilirsin (perde 4 renk tamamlanmalı); perin sahibi 101 ceza yer.' }),
